@@ -4,6 +4,8 @@
 > An AI agent that answers customers on a LINE Official Account, books demos into Salesforce, and lets the sales team schedule them from a LINE group: an eve extension any agent can mount, with M Intelligence's own bot as the example.
 
 [![CI](https://github.com/mintelligence-dev/eve-line-sales-extension/actions/workflows/ci.yml/badge.svg)](https://github.com/mintelligence-dev/eve-line-sales-extension/actions/workflows/ci.yml)
+[![eve on npm](https://img.shields.io/npm/v/@eve-line-sales-extension/eve?label=eve)](https://www.npmjs.com/package/@eve-line-sales-extension/eve)
+[![core on npm](https://img.shields.io/npm/v/@eve-line-sales-extension/core?label=core)](https://www.npmjs.com/package/@eve-line-sales-extension/core)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![eve](https://img.shields.io/badge/eve-1.4-black)](https://eve.dev)
 [![AI SDK](https://img.shields.io/badge/AI%20SDK-7-black?logo=vercel)](https://ai-sdk.dev)
