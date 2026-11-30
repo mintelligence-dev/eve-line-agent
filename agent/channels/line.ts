@@ -138,8 +138,14 @@ bot.onDirectMessage(async (thread: Thread<LineThreadState>, message: Message) =>
   const state = await thread.state;
 
   if (!state?.greeted) {
-    await thread.post({ card: welcomeCard, fallbackText: "M Intelligence" });
-    await thread.setState({ greeted: true });
+    try {
+      await thread.post({ card: welcomeCard, fallbackText: "M Intelligence" });
+      await thread.setState({ greeted: true });
+    } catch (error) {
+      // The customer's message still deserves an answer. Leave `greeted`
+      // unset so the next message tries the welcome card again.
+      console.error("[line] welcome card failed; answering without it", error);
+    }
   }
 
   await thread.subscribe();
