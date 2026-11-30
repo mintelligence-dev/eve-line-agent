@@ -1,0 +1,43 @@
+name: Bug report
+description: Something does not work as the README says. English or Thai is fine.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "**Use made-up data.** Do not paste real customer names, phone numbers, LINE IDs, channel secrets or Salesforce credentials."
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - LINE chat, cards and buttons
+        - Demo form and booking
+        - Salesforce Leads
+        - Sales team's LINE group
+        - Core package (packages/core)
+        - Setup and deploy
+        - Docs
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: The messages you sent or buttons you tapped, and the relevant config, with made-up data.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versions
+      description: Commit or date of main, eve version, Node version
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
