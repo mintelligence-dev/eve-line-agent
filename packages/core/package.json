@@ -18,7 +18,9 @@
   "type": "module",
   "sideEffects": false,
   "files": [
-    "dist"
+    "dist",
+    "README.md",
+    "LICENSE"
   ],
   "exports": {
     ".": {
@@ -43,5 +45,9 @@
   },
   "publishConfig": {
     "access": "public"
+  },
+  "homepage": "https://github.com/mintelligence-dev/eve-line-sales-extension#readme",
+  "bugs": {
+    "url": "https://github.com/mintelligence-dev/eve-line-sales-extension/issues"
   }
 }
