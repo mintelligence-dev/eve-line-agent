@@ -179,8 +179,8 @@ the note at the top of [README.md](README.md).
 
 ## Demo booking in the sales group
 
-Needs the bot in a LINE group with `LINE_SALES_GROUP_ID` set (README → Demo
-booking in the sales team's LINE group), and two LINE accounts: one as the
+Needs the bot in a LINE group with `LINE_SALES_GROUP_ID` set (README → Set up
+the sales team's LINE group), and two LINE accounts: one as the
 customer, one in the group as sales. Tap through it in this order:
 
 | Who | Do | Expect |

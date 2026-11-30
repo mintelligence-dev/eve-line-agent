@@ -204,7 +204,7 @@ export async function createLead(
  *
  * The Run As user must be able to edit the Lead after assignment has given it
  * to sales: with a Private Lead sharing model that takes a sharing rule (see
- * README → Demo requests go to Salesforce).
+ * README → Set up Salesforce).
  */
 export async function updateDemoFields(
   config: SalesforceConfig,

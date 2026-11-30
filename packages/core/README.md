@@ -1,5 +1,7 @@
 # @eve-line-sales-extension/core
 
+[![npm](https://img.shields.io/npm/v/@eve-line-sales-extension/core)](https://www.npmjs.com/package/@eve-line-sales-extension/core)
+
 The demo-booking rules on their own, with no LINE or eve dependency. [`@eve-line-sales-extension/eve`](https://www.npmjs.com/package/@eve-line-sales-extension/eve) uses them.
 
 - **Dates:** booking runs on Bangkok time.
