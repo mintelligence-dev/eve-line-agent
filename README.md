@@ -220,7 +220,7 @@ export default sales({
 });
 ```
 
-ชื่อไฟล์ mount (`sales`) เป็นคำนำหน้าชื่อ tool เช่น `sales__record_demo_request` ส่วน webhook ยังเป็น `/eve/v1/line` ตอนนี้ยังไม่ได้ publish ขึ้น npm ใช้ผ่าน workspace นี้ไปก่อน
+ชื่อไฟล์ mount (`sales`) เป็นคำนำหน้าชื่อ tool เช่น `sales__record_demo_request` ส่วน webhook ยังเป็น `/eve/v1/line` ติดตั้งด้วย `npm install @eve-line-sales-extension/eve` ค่าทุกตัวอธิบายไว้ใน [README ของแพ็กเกจ](packages/eve/README.md)
 
 ### ข้อจำกัด
 
@@ -436,7 +436,7 @@ export default sales({
 });
 ```
 
-The mount's file name (`sales`) prefixes the tools, as in `sales__record_demo_request`; the webhook stays `/eve/v1/line`. The packages are not on npm yet; use them through this workspace for now.
+The mount's file name (`sales`) prefixes the tools, as in `sales__record_demo_request`; the webhook stays `/eve/v1/line`. Install it with `npm install @eve-line-sales-extension/eve`; the [package README](packages/eve/README.md) lists every setting.
 
 ### Limitations
 

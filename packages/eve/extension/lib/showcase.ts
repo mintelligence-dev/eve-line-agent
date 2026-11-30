@@ -99,7 +99,8 @@ const asActionChild = (element: object): ActionChild => element as ActionChild;
 // Chat SDK cards
 // ---------------------------------------------------------------------------
 
-const CARD: CardElement = {
+/** Built when the command runs, because it reads the mounted showcase media. */
+const card = (): CardElement => ({
   children: [
     { content: "การ์ดของ Chat SDK ที่ adapter แปลงเป็น Flex Message", type: "text" },
     { content: "ข้อความตัวหนา", style: "bold", type: "text" },
@@ -127,7 +128,7 @@ const CARD: CardElement = {
   subtitle: "หัวข้อรอง รูปหัวการ์ด ข้อความ แถวข้อมูล เส้นคั่น ลิงก์ และปุ่ม",
   title: "การ์ดครบเครื่อง",
   type: "card",
-};
+});
 
 const BUTTONS: CardElement = {
   children: [
@@ -349,7 +350,7 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 // ---------------------------------------------------------------------------
 
 const COMMANDS: Record<string, Command> = {
-  card: { label: "การ์ดครบเครื่อง", run: (line, thread) => sendCard(line, thread, CARD) },
+  card: { label: "การ์ดครบเครื่อง", run: (line, thread) => sendCard(line, thread, card()) },
   buttons: { label: "สีของปุ่ม", run: (line, thread) => sendCard(line, thread, BUTTONS) },
   date_picker: { label: "ปฏิทินเลือกวันที่", run: (line, thread) => sendCard(line, thread, datePickerCard()) },
   time_picker: {
