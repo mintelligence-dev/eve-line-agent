@@ -1,8 +1,9 @@
-# M Intelligence LINE Agent
+# eve-line-sales-extension
 
-> AI ตอบลูกค้าใน LINE Official Account เรื่องบริษัทและบริการ รับนัดเดโมเข้า Salesforce และให้ทีมขายนัดวันจากกลุ่ม LINE  
-> An AI agent that answers customers on a LINE Official Account, books demos into Salesforce, and lets the sales team schedule them from a LINE group.
+> AI ตอบลูกค้าใน LINE Official Account เรื่องบริษัทและบริการ รับนัดเดโมเข้า Salesforce และให้ทีมขายนัดวันจากกลุ่ม LINE เป็น eve extension ที่บอทไหนก็ mount ได้ พร้อมบอทตัวอย่างของ M Intelligence  
+> An AI agent that answers customers on a LINE Official Account, books demos into Salesforce, and lets the sales team schedule them from a LINE group: an eve extension any agent can mount, with M Intelligence's own bot as the example.
 
+[![CI](https://github.com/mintelligence-dev/eve-line-sales-extension/actions/workflows/ci.yml/badge.svg)](https://github.com/mintelligence-dev/eve-line-sales-extension/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![eve](https://img.shields.io/badge/eve-1.4-black)](https://eve.dev)
 [![AI SDK](https://img.shields.io/badge/AI%20SDK-7-black?logo=vercel)](https://ai-sdk.dev)
@@ -12,7 +13,7 @@
 
 [ภาษาไทย](#ภาษาไทย) · [English](#english)
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-line-agent&root-directory=examples%2Fmintel-line-agent&project-name=eve-line-agent&repository-name=eve-line-agent&env=LINE_CHANNEL_ACCESS_TOKEN%2CLINE_CHANNEL_SECRET%2CANTHROPIC_API_KEY&envDescription=LINE_CHANNEL_ACCESS_TOKEN%20and%20LINE_CHANNEL_SECRET%3A%20LINE%20Developers%20Console%20%3E%20your%20Messaging%20API%20channel.%20ANTHROPIC_API_KEY%3A%20Claude%20Console%20%3E%20API%20keys.%20Redis%20%28Upstash%29%20is%20added%20on%20this%20page%3B%20Salesforce%20and%20the%20sales%20team%27s%20LINE%20group%20are%20optional%20%28see%20README%29.&envLink=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-line-agent%23environment-variables&stores=%5B%7B%22type%22%3A%22integration%22%2C%22integrationSlug%22%3A%22upstash%22%2C%22productSlug%22%3A%22upstash-kv%22%2C%22allowConnectExistingProduct%22%3Atrue%7D%5D)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-line-sales-extension&root-directory=examples%2Fmintel-line-agent&project-name=mintel-line-agent&repository-name=mintel-line-agent&env=LINE_CHANNEL_ACCESS_TOKEN%2CLINE_CHANNEL_SECRET%2CANTHROPIC_API_KEY&envDescription=LINE_CHANNEL_ACCESS_TOKEN%20and%20LINE_CHANNEL_SECRET%3A%20LINE%20Developers%20Console%20%3E%20your%20Messaging%20API%20channel.%20ANTHROPIC_API_KEY%3A%20Claude%20Console%20%3E%20API%20keys.%20Redis%20%28Upstash%29%20is%20added%20on%20this%20page%3B%20Salesforce%20and%20the%20sales%20team%27s%20LINE%20group%20are%20optional%20%28see%20README%29.&envLink=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-line-sales-extension%23environment-variables&stores=%5B%7B%22type%22%3A%22integration%22%2C%22integrationSlug%22%3A%22upstash%22%2C%22productSlug%22%3A%22upstash-kv%22%2C%22allowConnectExistingProduct%22%3Atrue%7D%5D)
 
 > ปุ่ม Deploy ใช้ติดตั้งระบบ**แยกของคุณเอง** (LINE channel, key และ Redis ของคุณ) · Installs **your own copy** with your own LINE channel, keys and Redis.
 
@@ -230,11 +231,16 @@ export default sales({
 
 ### ร่วมพัฒนา
 
-ยินดีรับ issue และ pull request ก่อนส่ง PR ให้รัน `npm run typecheck`, `npm test` และ `npm run build` ให้ผ่าน ถ้าเป็นการเปลี่ยนแปลงใหญ่ ให้เปิด issue คุยกันก่อน · ห้าม commit key หรือ `.env.local`
+ยินดีรับ issue และ pull request ก่อนส่ง PR ให้รัน `npm run typecheck`, `npm test` และ `npm run build` ให้ผ่าน ถ้าเป็นการเปลี่ยนแปลงใหญ่ ให้เปิด issue คุยกันก่อน · ห้าม commit key หรือ `.env.local` · กติกาทั้งหมดอยู่ใน [CONTRIBUTING.md](CONTRIBUTING.md) และแจ้งช่องโหว่แบบส่วนตัวได้ตาม [SECURITY.md](SECURITY.md)
+
+### ผู้ร่วมพัฒนา
+
+- [Nattawut Tanthai](https://github.com/NattawutTanthai): ผู้เขียน LINE agent ตัวแรก
+- ทีม M Intelligence
 
 ### สัญญาอนุญาต
 
-เผยแพร่ภายใต้ [MIT License](LICENSE) © 2026 mintelligence-dev  
+เผยแพร่ภายใต้ [MIT License](LICENSE) © 2026 M Intelligence  
 นำไปใช้ แก้ไข และใช้เชิงพาณิชย์ได้ โดยต้องคงข้อความลิขสิทธิ์และสัญญาอนุญาตไว้ในสำเนาทุกชุด ซอฟต์แวร์นี้ให้ "ตามสภาพ" ไม่มีการรับประกันใดๆ
 
 ---
@@ -441,8 +447,13 @@ The mount's file name (`sales`) prefixes the tools, as in `sales__record_demo_re
 
 ### Contributing
 
-Issues and pull requests are welcome. Please make sure `npm run typecheck`, `npm test` and `npm run build` pass before opening a PR, and open an issue first for larger changes. Never commit keys or `.env.local`.
+Issues and pull requests are welcome. Please make sure `npm run typecheck`, `npm test` and `npm run build` pass before opening a PR, and open an issue first for larger changes. Never commit keys or `.env.local`. See [CONTRIBUTING.md](CONTRIBUTING.md) for the rules, the [Code of Conduct](CODE_OF_CONDUCT.md), and [SECURITY.md](SECURITY.md) to report a vulnerability privately.
+
+## Contributors
+
+- [Nattawut Tanthai](https://github.com/NattawutTanthai): author of the original LINE agent
+- The M Intelligence team
 
 ## License
 
-Released under the [MIT License](LICENSE). Copyright © 2026 mintelligence-dev.
+Released under the [MIT License](LICENSE). Copyright © 2026 M Intelligence.
