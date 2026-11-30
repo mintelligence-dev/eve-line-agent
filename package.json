@@ -20,7 +20,7 @@
     "@ai-sdk/anthropic": "^4.0.78",
     "@chat-adapter/state-memory": "^4.41.1",
     "@chat-adapter/state-redis": "^4.41.1",
-    "@m-intelligence/chat-adapter-line": "file:vendor/m-intelligence-chat-adapter-line-0.2.0.tgz",
+    "@m-intelligence/chat-adapter-line": "^0.3.0",
     "@vercel/connect": "1.0.0",
     "ai": "^7.0.137",
     "chat": "^4.41.1",

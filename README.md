@@ -195,7 +195,6 @@ agent/
     showcase.ts             คำสั่ง !
 salesforce/                 metadata ของ org: External Client App, ช่องใน Lead, permission set
 scripts/                    probe-webhook.mjs, list-demo-requests.mjs
-vendor/                     LINE adapter (@m-intelligence/chat-adapter-line 0.2.0)
 .env.example                รายชื่อตัวแปรทั้งหมด
 ```
 
@@ -381,7 +380,6 @@ agent/
     showcase.ts             the ! commands
 salesforce/                 org metadata: External Client App, Lead fields, permission sets
 scripts/                    probe-webhook.mjs, list-demo-requests.mjs
-vendor/                     the LINE adapter (@m-intelligence/chat-adapter-line 0.2.0)
 .env.example                every environment variable
 ```
 

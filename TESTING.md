@@ -3,18 +3,19 @@
 Four levels, cheapest first. Each one works on its own — you do not have to
 reach level 4 to know the code is sound.
 
-Run the commands from this repo's root, with the adapter checked out next to
-it (`../chat-adapter-line`). eve needs Node.js 24: if your default Node is
-older, run `source ~/.nvm/nvm.sh && nvm use 24` in each terminal first.
+Run the commands from this repo's root. eve needs Node.js 24: if your default
+Node is older, run `source ~/.nvm/nvm.sh && nvm use 24` in each terminal first.
+Level 1 runs in a checkout of the adapter,
+[mintelligence-dev/chat-adapter-line](https://github.com/mintelligence-dev/chat-adapter-line).
 
 ## Level 1 — the adapter's own test suite (no setup)
 
 ```bash
-cd ../chat-adapter-line
-npm test
+git clone https://github.com/mintelligence-dev/chat-adapter-line.git ../chat-adapter-line
+cd ../chat-adapter-line && npm install && npm test
 ```
 
-1,586 tests in 23 files: signature verification, reply token vs push,
+1,589 tests in 23 files: signature verification, reply token vs push,
 retried pushes that never send twice, all 20 webhook event types, Flex and
 card rendering, the postback round-trip, a run against a real Chat SDK
 instance, and a replay pass over all 53 webhook fixtures. This is the
@@ -41,14 +42,14 @@ LINE_CHANNEL_SECRET=dev-secret npm run probe text "ราคาเท่าไ�
 
 **What you should see.** `200 OK` for the valid ones, `401` for the bad
 signature. Because the token is a placeholder, the agent log then shows these
-failures (checked with adapter 0.2.0 and eve 0.49.0):
+failures (checked with adapter 0.3.0 and eve 0.49.0):
 
 - `LINE bot info lookup failed` and `LINE profile lookup failed` — the
   adapter takes the bot ID from the webhook instead and carries on
 - text message: posting the welcome card fails with `AUTH_FAILED` (`401`) on
   `/v2/bot/message/reply`
-- button tap: eve starts a turn, which stops at a missing model key unless
-  `ANTHROPIC_API_KEY` is set; eve's failure notice then hits the same `401`
+- button tap (the `services` card): it is answered with a ready-made card,
+  without the model, and sending it fails with the same `401`
 
 Those failures are the proof the whole path ran: verification → dispatch →
 eve turn → delivery attempt.
@@ -216,6 +217,5 @@ use up the welcome card.
 
 - **Not yet run against a real LINE Official Account** — levels 1 and 2 pass; level 4 is still to do
 - **In-memory state** is the fallback when `REDIS_URL` is unset: reply tokens, thread subscriptions, and the greeting flag do not survive a restart
-- **`file:` dependency** — the adapter is linked from `../chat-adapter-line` until it is published
 - **Booking is untested on a real group** — the flow was checked against simulated LINE and Salesforce calls; the table above is still to do
 - **First answer is a push** — the welcome card uses the first message's reply token, so the agent's first answer in a new chat counts toward the quota. Greeting on the follow event instead would keep it free
