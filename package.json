@@ -1,37 +1,27 @@
 {
-  "name": "m-intel-line-agent",
-  "version": "0.0.0",
-  "type": "module",
-  "imports": {
-    "#*": "./agent/*",
-    "#evals/*": "./evals/*"
-  },
+  "name": "eve-line-sales-extension",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Workspace for @eve-line-sales-extension/core, @eve-line-sales-extension/eve and the M Intelligence LINE agent example.",
+  "license": "MIT",
+  "workspaces": [
+    "packages/core",
+    "packages/eve",
+    "examples/mintel-line-agent"
+  ],
   "scripts": {
-    "build": "eve build",
-    "deploy": "eve deploy",
-    "dev": "eve dev",
-    "eval": "eve eval",
-    "start": "eve start",
-    "typecheck": "tsc",
-    "probe": "node scripts/probe-webhook.mjs",
-    "leads": "node scripts/list-demo-requests.mjs"
-  },
-  "dependencies": {
-    "@ai-sdk/anthropic": "^4.0.78",
-    "@chat-adapter/state-memory": "^4.45.0",
-    "@chat-adapter/state-redis": "^4.45.0",
-    "@m-intelligence/chat-adapter-line": "^0.3.0",
-    "@vercel/connect": "1.0.0",
-    "ai": "^7.0.185",
-    "chat": "^4.45.0",
-    "eve": "1.4.0",
-    "zod": "4.5.4"
+    "build:core": "npm run build -w @eve-line-sales-extension/core",
+    "build:eve": "npm run build:core && npm run build -w @eve-line-sales-extension/eve",
+    "build": "npm run build:eve && npm run build -w mintel-line-agent",
+    "test": "vitest run",
+    "typecheck": "npm run build:eve && npm run typecheck -w @eve-line-sales-extension/core && npm run typecheck -w @eve-line-sales-extension/eve && npm run typecheck -w mintel-line-agent",
+    "dev": "npm run dev -w mintel-line-agent",
+    "probe": "npm run probe -w mintel-line-agent --"
   },
   "devDependencies": {
-    "@types/node": "24.x",
-    "typescript": "7.0.2"
+    "vitest": "^5.1.2"
   },
   "engines": {
-    "node": "24.x"
+    "node": ">=24"
   }
 }

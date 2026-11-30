@@ -1,18 +1,16 @@
 /**
- * Salesforce REST client for the writes this agent makes: a Lead per demo
+ * Salesforce REST client for the writes a demo booking makes: a Lead per demo
  * request, then the demo fields on that Lead as sales books the demo in the
  * LINE group and the customer answers.
  *
  * It signs in with the OAuth 2.0 client credentials flow of an External
  * Client App (or Connected App) in the company org. Salesforce runs every
  * call as the app's "Run As" user, so that user needs permission to create
- * and edit Leads and nothing more. Set `SALESFORCE_LOGIN_URL` (the org's My Domain
- * URL — the flow does not work on login.salesforce.com),
- * `SALESFORCE_CLIENT_ID` and `SALESFORCE_CLIENT_SECRET`. Without all three
- * the demo-request tool keeps requests locally instead.
+ * and edit Leads and nothing more. `loginUrl` is the org's My Domain URL:
+ * the flow does not work on login.salesforce.com.
  *
- * The app, the demo fields on Lead and the permission sets are in
- * `salesforce/`, ready to deploy to the org.
+ * The app, the demo fields on Lead and the permission sets are in the
+ * repository's `salesforce/` folder, ready to deploy to the org.
  */
 
 const API_VERSION = "v62.0";
@@ -61,10 +59,15 @@ export class SalesforceError extends Error {
   }
 }
 
-export function salesforceConfig(): SalesforceConfig | undefined {
-  const loginUrl = process.env.SALESFORCE_LOGIN_URL?.trim();
-  const clientId = process.env.SALESFORCE_CLIENT_ID?.trim();
-  const clientSecret = process.env.SALESFORCE_CLIENT_SECRET?.trim();
+/** A usable config from possibly blank values, or undefined unless all three are set. */
+export function salesforceConfig(values: {
+  clientId?: string;
+  clientSecret?: string;
+  loginUrl?: string;
+}): SalesforceConfig | undefined {
+  const loginUrl = values.loginUrl?.trim();
+  const clientId = values.clientId?.trim();
+  const clientSecret = values.clientSecret?.trim();
   if (!(loginUrl && clientId && clientSecret)) {
     return undefined;
   }

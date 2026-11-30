@@ -1,0 +1,69 @@
+{
+  "name": "@eve-line-sales-extension/eve",
+  "version": "0.1.0",
+  "description": "eve extension: a LINE Official Account that answers customers, books product demos into Salesforce Leads with step-by-step Flex cards, and lets the sales team schedule them from a LINE group.",
+  "keywords": [
+    "line",
+    "line-bot",
+    "salesforce",
+    "lead",
+    "demo-booking",
+    "eve",
+    "agent",
+    "thai"
+  ],
+  "license": "MIT",
+  "author": "M Intelligence",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mintelligence-dev/eve-line-sales-extension.git",
+    "directory": "packages/eve"
+  },
+  "type": "module",
+  "eve": {
+    "extension": {
+      "source": "./extension",
+      "dist": "./dist/extension"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.mjs"
+    },
+    "./tools": {
+      "types": "./dist/tools/index.d.ts",
+      "default": "./dist/tools/index.mjs"
+    }
+  },
+  "scripts": {
+    "build": "eve extension build",
+    "typecheck": "tsc",
+    "prepublishOnly": "eve extension build"
+  },
+  "dependencies": {
+    "@chat-adapter/state-memory": "^4.45.0",
+    "@chat-adapter/state-redis": "^4.45.0",
+    "@eve-line-sales-extension/core": "0.1.0",
+    "@m-intelligence/chat-adapter-line": "^0.3.0",
+    "chat": "^4.45.0",
+    "zod": "4.5.4"
+  },
+  "devDependencies": {
+    "@types/node": "24.x",
+    "eve": "1.4.0",
+    "typescript": "7.0.2"
+  },
+  "peerDependencies": {
+    "eve": "*"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

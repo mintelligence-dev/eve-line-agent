@@ -28,7 +28,6 @@ import {
   type LineOutboundMessage,
   lineFlex,
   lineImage,
-  lineLocation,
   lineSticker,
   lineTemplate,
   lineText,
@@ -41,17 +40,19 @@ import {
   withSender,
 } from "@m-intelligence/chat-adapter-line";
 import type { ActionEvent, CardElement, Message, Thread } from "chat";
-import { infoCards } from "./line-cards";
+import { settings } from "./settings";
 
-const BRAND = "#1E40AF";
-const WEBSITE = "https://m-intelligence.tech";
-const UPLOADS = `${WEBSITE}/wp-content/uploads`;
-/** 1536×1024 JPEG from the company website. */
-const PHOTO = `${UPLOADS}/2023/07/futuristic-networking-technology-remix-with-woman-using-virtual-screen.jpg`;
-/** Second 1536×1024 JPEG, for carousels. */
-const PHOTO_CRM = `${UPLOADS}/2026/06/Customer-Relationship-Management-copy.jpg`;
-/** 512×512 PNG logo, for the sender icon and a quick-reply icon. */
-const ICON = `${UPLOADS}/2023/07/cropped-logo-1.png`;
+/** The mount's `showcase` media. Only read once a command runs, which needs it set. */
+const media = () => {
+  const showcase = settings().showcase;
+  if (!showcase) {
+    throw new Error("showcase is not configured");
+  }
+  return showcase;
+};
+const brand = (): string => settings().brandColor;
+const website = (): string => settings().company.website ?? "https://developers.line.biz";
+const contactEmail = (): string => settings().company.contactEmail;
 
 /** Prefix of every action ID this module puts on a control. */
 const ACTION_PREFIX = "showcase:";
@@ -79,7 +80,7 @@ async function sendMessages(
 
 /** Render a Chat SDK card the way `thread.post` would, then send it. */
 async function sendCard(line: LineAdapter, thread: Thread, card: CardElement): Promise<void> {
-  const messages = await line.renderLineMessages({ card, fallbackText: card.title ?? "M Intelligence" });
+  const messages = await line.renderLineMessages({ card, fallbackText: card.title ?? settings().company.name });
   await sendMessages(line, thread, messages);
 }
 
@@ -112,17 +113,17 @@ const CARD: CardElement = {
       type: "fields",
     },
     { type: "divider" },
-    { label: "ลิงก์ในเนื้อการ์ด", type: "link", url: WEBSITE },
+    { label: "ลิงก์ในเนื้อการ์ด", type: "link", url: website() },
     {
       children: [
         { id: `${ACTION_PREFIX}card-primary`, label: "ปุ่มหลัก", style: "primary", type: "button" },
         { id: `${ACTION_PREFIX}card-default`, label: "ปุ่มปกติ", type: "button" },
-        { label: "เปิดเว็บไซต์", type: "link-button", url: WEBSITE },
+        { label: "เปิดเว็บไซต์", type: "link-button", url: website() },
       ],
       type: "actions",
     },
   ],
-  imageUrl: PHOTO,
+  imageUrl: media().photoUrl,
   subtitle: "หัวข้อรอง รูปหัวการ์ด ข้อความ แถวข้อมูล เส้นคั่น ลิงก์ และปุ่ม",
   title: "การ์ดครบเครื่อง",
   type: "card",
@@ -204,15 +205,15 @@ async function quickReplies(): Promise<LineOutboundMessage> {
   return withQuickReplies(
     lineText("ปุ่มลัดเหนือช่องพิมพ์ทำได้หลายแบบ ลองกดดูทีละปุ่ม (ปุ่มแรกมีไอคอน)"),
     [
-      quickReplyItem(postbackAction("ส่ง postback", `${ACTION_PREFIX}chip`, { displayText: "กดปุ่ม postback" }), ICON),
+      quickReplyItem(postbackAction("ส่ง postback", `${ACTION_PREFIX}chip`, { displayText: "กดปุ่ม postback" }), media().iconUrl),
       quickReplyItem(messageAction("ส่งข้อความ", "ข้อความจากปุ่มลัด")),
-      quickReplyItem(uriAction("เปิดเว็บไซต์", WEBSITE)),
+      quickReplyItem(uriAction("เปิดเว็บไซต์", website())),
       quickReplyItem(datetimePickerAction("เลือกวันที่", date, "date")),
       quickReplyItem(datetimePickerAction("เลือกเวลา", time, "time")),
       quickReplyItem(cameraAction("เปิดกล้อง")),
       quickReplyItem(cameraRollAction("เลือกรูป")),
       quickReplyItem(locationAction("ส่งตำแหน่ง")),
-      quickReplyItem(clipboardAction("คัดลอกอีเมล", "contact@m-intelligence.tech")),
+      quickReplyItem(clipboardAction("คัดลอกอีเมล", contactEmail())),
     ]
   );
 }
@@ -222,10 +223,10 @@ const templateButtons = (): LineOutboundMessage =>
   actions: [
     postbackAction("ส่ง postback", `${ACTION_PREFIX}template`, { displayText: "กดปุ่มใน template" }),
     messageAction("ส่งข้อความ", "ข้อความจาก template"),
-    uriAction("เปิดเว็บไซต์", WEBSITE),
+    uriAction("เปิดเว็บไซต์", website()),
   ],
   text: "มีรูป หัวข้อ ข้อความ และปุ่มได้สูงสุด 4 ปุ่ม",
-  thumbnailImageUrl: PHOTO,
+  thumbnailImageUrl: media().photoUrl,
   title: "Template แบบปุ่ม",
   type: "buttons",
 });
@@ -246,19 +247,19 @@ const templateCarousel = (): LineOutboundMessage =>
     {
       actions: [
         postbackAction("สนใจ", `${ACTION_PREFIX}carousel`, { displayText: "สนใจ Sales solution" }),
-        uriAction("ดูบนเว็บไซต์", WEBSITE),
+        uriAction("ดูบนเว็บไซต์", website()),
       ],
       text: "วาง CRM ให้ทีมขายปิดดีลเร็วขึ้น",
-      thumbnailImageUrl: PHOTO_CRM,
+      thumbnailImageUrl: media().secondPhotoUrl,
       title: "Sales solution",
     },
     {
       actions: [
         postbackAction("สนใจ", `${ACTION_PREFIX}carousel`, { displayText: "สนใจ Service solution" }),
-        uriAction("ดูบนเว็บไซต์", WEBSITE),
+        uriAction("ดูบนเว็บไซต์", website()),
       ],
       text: "งานบริการลูกค้าครบทุก touchpoint",
-      thumbnailImageUrl: PHOTO,
+      thumbnailImageUrl: media().photoUrl,
       title: "Service solution",
     },
   ],
@@ -268,10 +269,10 @@ const templateCarousel = (): LineOutboundMessage =>
 const imageCarousel = (): LineOutboundMessage =>
   lineTemplate("ตัวอย่าง image carousel", {
   columns: [
-    { action: uriAction("เปิดเว็บไซต์", WEBSITE), imageUrl: PHOTO_CRM },
+    { action: uriAction("เปิดเว็บไซต์", website()), imageUrl: media().secondPhotoUrl },
     {
       action: postbackAction("กดรูปนี้", `${ACTION_PREFIX}image`, { displayText: "กดรูปที่ 2" }),
-      imageUrl: PHOTO,
+      imageUrl: media().photoUrl,
     },
   ],
   type: "image_carousel",
@@ -294,14 +295,15 @@ function emojiText(): LineOutboundMessage {
 // Markdown answers
 // ---------------------------------------------------------------------------
 
-const MD_HEADINGS = `## บริการหลัก
-- **Sales solution** วาง CRM ให้ทีมขาย
-- **Service solution** งานบริการลูกค้าครบทุก touchpoint
-- **Marketing solution** customer journey ข้ามช่องทาง
+/** Several headings, which the adapter renders as a Flex card. Built from the mount's topics and contact. */
+const mdHeadings = (): string => `## หัวข้อเดโม
+${settings()
+  .demo.topics.map((topic) => `- **${topic}**`)
+  .join("\n")}
 
 ## ติดต่อเรา
-- เว็บไซต์ [m-intelligence.tech](${WEBSITE})
-- อีเมล contact@m-intelligence.tech`;
+- เว็บไซต์ [${new URL(website()).host}](${website()})
+- อีเมล ${contactEmail()}`;
 
 const MD_TABLE = `| รูปแบบ | ทำอะไร | เหมาะกับ |
 | --- | --- | --- |
@@ -365,26 +367,24 @@ const COMMANDS: Record<string, Command> = {
   },
   flex: {
     label: "Flex แบบเลื่อน (carousel)",
-    run: (line, thread) => sendMessages(line, thread, infoCards.services),
+    run: (line, thread) => {
+      const card = settings().cards.info.services ?? Object.values(settings().cards.info)[0];
+      return sendMessages(line, thread, card ?? lineText("ยังไม่มีการ์ดข้อมูลให้แสดงครับ"));
+    },
   },
   template: { label: "Template แบบปุ่ม", run: (line, thread) => sendMessages(line, thread, templateButtons()) },
   confirm: { label: "Template แบบยืนยัน", run: (line, thread) => sendMessages(line, thread, templateConfirm()) },
   carousel: { label: "Template แบบเลื่อน", run: (line, thread) => sendMessages(line, thread, templateCarousel()) },
   image_carousel: { label: "รูปแบบเลื่อน", run: (line, thread) => sendMessages(line, thread, imageCarousel()) },
   sticker: { label: "สติกเกอร์", run: (line, thread) => sendMessages(line, thread, lineSticker("446", "1988")) },
-  image: { label: "รูปภาพ", run: (line, thread) => sendMessages(line, thread, lineImage(PHOTO)) },
+  image: { label: "รูปภาพ", run: (line, thread) => sendMessages(line, thread, lineImage(media().photoUrl)) },
   location: {
     label: "หมุดแผนที่",
     run: (line, thread) =>
       sendMessages(
         line,
         thread,
-        lineLocation({
-          address: "ถนนสุขุมวิท แขวงคลองตัน เขตคลองเตย กรุงเทพฯ (ใกล้ซอยสุขุมวิท 26)",
-          latitude: 13.7305,
-          longitude: 100.5697,
-          title: "BTS พร้อมพงษ์",
-        })
+        media().location
       ),
   },
   emoji: { label: "อีโมจิของ LINE", run: (line, thread) => sendMessages(line, thread, emojiText()) },
@@ -395,7 +395,7 @@ const COMMANDS: Record<string, Command> = {
         line,
         thread,
         withSender(lineText("ข้อความนี้ส่งในชื่อและรูปผู้ส่งที่ต่างจากบัญชี"), {
-          iconUrl: ICON,
+          iconUrl: media().iconUrl,
           name: "ทีมขาย (ตัวอย่าง)",
         })
       ),
@@ -406,7 +406,7 @@ const COMMANDS: Record<string, Command> = {
       await line.reply(thread.id, message.id, "ข้อความนี้ตอบโดยอ้างข้อความของคุณด้านบน");
     },
   },
-  markdown: { label: "คำตอบหลายหัวข้อเป็นการ์ด", run: (line, thread) => sendMarkdown(line, thread, MD_HEADINGS) },
+  markdown: { label: "คำตอบหลายหัวข้อเป็นการ์ด", run: (line, thread) => sendMarkdown(line, thread, mdHeadings()) },
   table: { label: "ตารางจาก Markdown", run: (line, thread) => sendMarkdown(line, thread, MD_TABLE) },
   wide_table: { label: "ตารางกว้างเกิน 4 คอลัมน์", run: (line, thread) => sendMarkdown(line, thread, MD_WIDE_TABLE) },
   code: { label: "กล่องโค้ด", run: (line, thread) => sendMarkdown(line, thread, MD_CODE) },
@@ -449,7 +449,7 @@ function menuBubble(title: string, commands: string[]): LineFlexBubble {
   return {
     body: { contents: rows, layout: "vertical", spacing: "none", type: "box" },
     header: {
-      backgroundColor: BRAND,
+      backgroundColor: brand(),
       contents: [
         { color: "#FFFFFFB3", size: "xxs", text: "พิมพ์ !ชื่อคำสั่ง หรือกดปุ่ม", type: "text" },
         { color: "#FFFFFF", size: "lg", text: title, type: "text", weight: "bold", wrap: true },
@@ -481,7 +481,7 @@ export async function runShowcaseCommand(
   message: Message
 ): Promise<boolean> {
   const match = /^!\s*([a-z_]+)/i.exec(message.text.trim());
-  if (!match) {
+  if (!(match && settings().showcase)) {
     return false;
   }
   const name = (match[1] ?? "").toLowerCase();
@@ -515,7 +515,7 @@ const ACTION_REPLIES: Record<string, (value: string | undefined) => string> = {
  * @returns true when the action belonged to a showcase message
  */
 export async function handleShowcaseAction(line: LineAdapter, event: ActionEvent): Promise<boolean> {
-  if (!(event.thread && event.actionId.startsWith(ACTION_PREFIX))) {
+  if (!(event.thread && event.actionId.startsWith(ACTION_PREFIX) && settings().showcase)) {
     return false;
   }
   const reply = ACTION_REPLIES[event.actionId];

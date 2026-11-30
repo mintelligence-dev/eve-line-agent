@@ -12,7 +12,7 @@
 
 [ภาษาไทย](#ภาษาไทย) · [English](#english)
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-line-agent&project-name=eve-line-agent&repository-name=eve-line-agent&env=LINE_CHANNEL_ACCESS_TOKEN%2CLINE_CHANNEL_SECRET%2CANTHROPIC_API_KEY&envDescription=LINE_CHANNEL_ACCESS_TOKEN%20and%20LINE_CHANNEL_SECRET%3A%20LINE%20Developers%20Console%20%3E%20your%20Messaging%20API%20channel.%20ANTHROPIC_API_KEY%3A%20Claude%20Console%20%3E%20API%20keys.%20Redis%20%28Upstash%29%20is%20added%20on%20this%20page%3B%20Salesforce%20and%20the%20sales%20team%27s%20LINE%20group%20are%20optional%20%28see%20README%29.&envLink=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-line-agent%23environment-variables&stores=%5B%7B%22type%22%3A%22integration%22%2C%22integrationSlug%22%3A%22upstash%22%2C%22productSlug%22%3A%22upstash-kv%22%2C%22allowConnectExistingProduct%22%3Atrue%7D%5D)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-line-agent&root-directory=examples%2Fmintel-line-agent&project-name=eve-line-agent&repository-name=eve-line-agent&env=LINE_CHANNEL_ACCESS_TOKEN%2CLINE_CHANNEL_SECRET%2CANTHROPIC_API_KEY&envDescription=LINE_CHANNEL_ACCESS_TOKEN%20and%20LINE_CHANNEL_SECRET%3A%20LINE%20Developers%20Console%20%3E%20your%20Messaging%20API%20channel.%20ANTHROPIC_API_KEY%3A%20Claude%20Console%20%3E%20API%20keys.%20Redis%20%28Upstash%29%20is%20added%20on%20this%20page%3B%20Salesforce%20and%20the%20sales%20team%27s%20LINE%20group%20are%20optional%20%28see%20README%29.&envLink=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-line-agent%23environment-variables&stores=%5B%7B%22type%22%3A%22integration%22%2C%22integrationSlug%22%3A%22upstash%22%2C%22productSlug%22%3A%22upstash-kv%22%2C%22allowConnectExistingProduct%22%3Atrue%7D%5D)
 
 > ปุ่ม Deploy ใช้ติดตั้งระบบ**แยกของคุณเอง** (LINE channel, key และ Redis ของคุณ) · Installs **your own copy** with your own LINE channel, keys and Redis.
 
@@ -22,7 +22,7 @@
 
 ### ทำอะไรได้
 
-1. **ตอบคำถามลูกค้าใน LINE** เรื่องบริษัท บริการ และตัวอย่างลูกค้า ในภาษาเดียวกับที่ลูกค้าพิมพ์ จากข้อมูลใน `agent/instructions/` คำตอบสั้นเป็นข้อความ คำตอบที่มีหลายหัวข้อหรือตารางเป็นการ์ด Flex
+1. **ตอบคำถามลูกค้าใน LINE** เรื่องบริษัท บริการ และตัวอย่างลูกค้า ในภาษาเดียวกับที่ลูกค้าพิมพ์ จากข้อมูลใน `examples/mintel-line-agent/agent/instructions/` คำตอบสั้นเป็นข้อความ คำตอบที่มีหลายหัวข้อหรือตารางเป็นการ์ด Flex
 2. **การ์ดต้อนรับและการ์ดสำเร็จรูป** ทักครั้งแรกได้การ์ด ดูบริการ / ตัวอย่างลูกค้า / ติดต่อทีมขาย ซึ่งตอบทันทีโดยไม่ผ่าน AI และมีปุ่มลัดใต้ทุกคำตอบ
 3. **นัดเดโม** การ์ดทีละขั้น 3 ใบ (เรื่องที่อยากดู → วันที่จากปฏิทิน LINE → ช่วงเวลา) → การ์ดสรุปให้กด **ยืนยัน / แก้ไข / ยกเลิก** → บันทึกเป็น **Salesforce Lead** และส่งการ์ดเลขอ้างอิงให้ลูกค้า
 4. **ทีมขายนัดวันจากกลุ่ม LINE** คำขอใหม่ขึ้นเป็นการ์ดในกลุ่มทีมขาย มีปุ่ม **รับเรื่อง** / **นัดวันเดโม** / **เปิด Lead ใน Salesforce** พอนัดแล้วลูกค้าได้การ์ดให้ **ยืนยัน** หรือ **ขอเลื่อน** และ Lead อัปเดตตามทุกขั้น
@@ -34,7 +34,7 @@
 | กฎ | บังคับใช้อย่างไร |
 |---|---|
 | webhook ปลอมไม่ได้ | adapter ตรวจ `x-line-signature` ด้วย `LINE_CHANNEL_SECRET` · event ที่ LINE ส่งซ้ำถูกตัดด้วย `webhookEventId` ใน Redis |
-| AI ไม่บอกราคา ไม่แต่งข้อมูล ไม่รับปากแทนบริษัท ไม่ขอข้อมูลอ่อนไหว | กติกาใน `agent/instructions.md` · ข้อมูลบริษัทมาจากไฟล์ใน `agent/instructions/` เท่านั้น ไม่ดึงเว็บตอนตอบ |
+| AI ไม่บอกราคา ไม่แต่งข้อมูล ไม่รับปากแทนบริษัท ไม่ขอข้อมูลอ่อนไหว | กติกาใน `examples/mintel-line-agent/agent/instructions.md` · ข้อมูลบริษัทมาจากไฟล์ใน `examples/mintel-line-agent/agent/instructions/` เท่านั้น ไม่ดึงเว็บตอนตอบ |
 | คำขอเดียวไม่กลายเป็น Lead 2 ใบ | การ์ดสรุปยืนยันได้เฉพาะใบล่าสุดครั้งเดียว (`formTap()`) · เลขอ้างอิงคำนวณจาก tool call เดิมเสมอ · ช่อง `Demo_Reference__c` ใน Salesforce ห้ามซ้ำ |
 | คนนอกกดปุ่มนัดแทนไม่ได้ | ปุ่มนัดใช้ได้เฉพาะในกลุ่ม `LINE_SALES_GROUP_ID` ปุ่มยืนยันใช้ได้เฉพาะลูกค้าเจ้าของคำขอ (`handleBookingAction()`) · บอทออกจากกลุ่มอื่นที่ถูกเชิญเอง |
 | Salesforce ใช้สิทธิ์น้อยที่สุด | login ด้วย integration user ผ่าน OAuth client credentials · permission set สร้างและแก้ Lead ได้ ลบไม่ได้ และเปิด object อื่นไม่ได้ |
@@ -57,7 +57,7 @@
 |---|---|---|
 | `LINE_CHANNEL_ACCESS_TOKEN` | token ส่งข้อความของ LINE channel | LINE Developers Console → channel → แท็บ Messaging API → **Channel access token (long-lived)** → Issue |
 | `LINE_CHANNEL_SECRET` | ใช้ตรวจลายเซ็น webhook | LINE Developers Console → channel → แท็บ Basic settings → **Channel secret** |
-| `ANTHROPIC_API_KEY` | key ของ model ที่บอทใช้ตอบ (`agent/agent.ts` เรียก Anthropic ตรง) | [Claude Console](https://console.anthropic.com/settings/keys) → API keys → Create key |
+| `ANTHROPIC_API_KEY` | key ของ model ที่บอทใช้ตอบ (`examples/mintel-line-agent/agent/agent.ts` เรียก Anthropic ตรง) | [Claude Console](https://console.anthropic.com/settings/keys) → API keys → Create key |
 
 ตั้งแต่ ก.ย. 2567 สร้าง Messaging API channel ใน LINE Developers Console ตรงๆ ไม่ได้แล้ว ต้องสร้าง LINE Official Account ใน [LINE Official Account Manager](https://manager.line.biz/) ก่อน แล้วเปิด Messaging API จากในนั้น
 
@@ -132,7 +132,7 @@
 
 ### Environment variables
 
-ดูคำอธิบายครบทุกตัวใน [`.env.example`](.env.example) · **ห้าม commit `.env.local` หรือค่าจริงลง repo**
+ดูคำอธิบายครบทุกตัวใน [`.env.example`](examples/mintel-line-agent/.env.example) · **ห้าม commit `.env.local` หรือค่าจริงลง repo**
 
 | ตัวแปร | จำเป็น | ใช้ทำอะไร |
 |---|---|---|
@@ -153,8 +153,8 @@
 ต้องใช้ **Node.js 24**
 
 ```bash
-npm install
-cp .env.example .env.local                      # กรอกค่าจริง
+npm install                                     # ทั้ง workspace
+cp examples/mintel-line-agent/.env.example examples/mintel-line-agent/.env.local   # กรอกค่าจริง
 npm run dev                                     # eve dev ที่ http://127.0.0.1:2000
 cloudflared tunnel --url http://localhost:2000  # LINE เรียกได้เฉพาะ HTTPS (หรือ ngrok http 2000)
 ```
@@ -163,52 +163,74 @@ cloudflared tunnel --url http://localhost:2000  # LINE เรียกได้�
 
 | คำสั่ง | |
 |---|---|
-| `npm run dev` | เปิดบอทในเครื่อง |
-| `npm run typecheck` | ตรวจ type |
-| `npm run build` | build ด้วย eve |
-| `npm run deploy` | deploy ขึ้น Vercel production (`eve deploy`) |
+| `npm run dev` | เปิดบอทตัวอย่างในเครื่อง (build core ให้ก่อน) |
+| `npm test` | unit test ของ `packages/core` |
+| `npm run typecheck` | ตรวจ type ทั้ง workspace |
+| `npm run build` | build core, extension และบอทตัวอย่าง |
 | `npm run probe` | ส่ง webhook ที่เซ็นแบบ LINE เข้าบอทในเครื่อง ไม่ต้องมีบัญชี LINE |
-| `npm run leads` | ดูคำขอนัดที่เก็บเป็นไฟล์ในเครื่อง |
+| `npm run deploy -w mintel-line-agent` | deploy บอทตัวอย่างขึ้น Vercel production (`eve deploy`) |
+| `npm run leads -w mintel-line-agent` | ดูคำขอนัดที่เก็บเป็นไฟล์ในเครื่อง |
 
 วิธีทดสอบทุกระดับอยู่ใน [TESTING.md](TESTING.md)
 
 ### โครงสร้างโปรเจกต์
 
 ```
-agent/
-  agent.ts                  เลือก model
-  instructions.md           ตัวตน น้ำเสียง กฎห้าม และขั้นตอนนัดเดโม
-  instructions/             ข้อมูลบริษัท บริการ และตัวอย่างลูกค้า (10-company, 20-services, 30-use-cases)
-  channels/
-    line.ts                 ช่องทาง LINE: การ์ดต้อนรับ ปุ่ม การเข้ากลุ่ม และแนบการ์ดไปกับคำตอบ
-    eve.ts                  ช่องทาง HTTP ของ eve
-  tools/
-    offer_demo_form.ts      แนบการ์ดนัดเดโมใบแรกไปกับคำตอบ
-    show_demo_summary.ts    แนบการ์ดสรุปให้ลูกค้ายืนยัน แก้ไข หรือยกเลิก
-    record_demo_request.ts  บันทึกคำขอเป็น Salesforce Lead และแจ้งกลุ่มทีมขาย
-  lib/
-    line.ts                 LINE adapter และ state store ที่ช่องทางกับ tool ใช้ร่วมกัน
-    demo-booking.ts         การ์ดของลูกค้า การ์ดของกลุ่มทีมขาย และทุกขั้นหลังได้ Lead
-    demo-details.ts         ข้อมูลคำขอนัดและการตรวจค่าที่ tool ทั้งสองใช้ร่วมกัน
-    salesforce.ts           login สร้าง Lead และอัปเดตช่อง Demo ผ่าน REST API
-    line-cards.ts           การ์ดสำเร็จรูปและปุ่มลัด (เนื้อหาตรงกับ agent/instructions/)
-    showcase.ts             คำสั่ง !
+packages/
+  core/                     @eve-line-sales-extension/core · ไม่ผูก LINE หรือ eve · มี unit test
+    src/dates.ts            วันที่แบบเวลากรุงเทพ และช่วงวันที่จองได้
+    src/demo-details.ts     ข้อมูลคำขอนัดและการตรวจค่า
+    src/salesforce.ts       login สร้าง Lead และอัปเดตช่อง Demo ผ่าน REST API
+  eve/                      @eve-line-sales-extension/eve · extension ที่ mount ในบอท
+    extension/extension.ts  config: บริษัท หัวข้อเดโม Salesforce กลุ่มทีมขาย Redis การ์ด
+    extension/channels/line.ts   ช่องทาง LINE: การ์ดต้อนรับ ปุ่ม การเข้ากลุ่ม และแนบการ์ดไปกับคำตอบ
+    extension/tools/        offer_demo_form · show_demo_summary · record_demo_request
+    extension/instructions/ ขั้นตอนนัดเดโม และวิธีตอบสติกเกอร์/รูป
+    extension/lib/          adapter + state, การ์ดนัดเดโมและกลุ่มทีมขาย, คำสั่ง !
+examples/mintel-line-agent/ บอทของ M Intelligence = ปลายทางของปุ่ม Deploy
+  line-sales.config.ts      ข้อมูลบริษัท การ์ดสำเร็จรูป ปุ่มลัด และค่าจาก env
+  agent/agent.ts            โมเดล (Anthropic) และ defaultTools: false
+  agent/extensions/sales.ts mount extension ด้วย config ข้างบน
+  agent/instructions/       ตัวตน กติกา ข้อมูลบริษัท บริการ และ use case
+  scripts/                  probe-webhook.mjs, list-demo-requests.mjs
+  .env.example              รายชื่อตัวแปรทั้งหมด
 salesforce/                 metadata ของ org: External Client App, ช่องใน Lead, permission set
-scripts/                    probe-webhook.mjs, list-demo-requests.mjs
-.env.example                รายชื่อตัวแปรทั้งหมด
 ```
+
+### ใช้ extension ในบอทของคุณเอง
+
+ระบบนัดเดโมทั้งชุด (ช่องทาง LINE, การ์ด 3 ขั้น, Salesforce Lead, กลุ่มทีมขาย) อยู่ใน `@eve-line-sales-extension/eve` บอท eve ตัวไหนก็ mount ได้ แล้วใส่ข้อมูลบริษัทและการ์ดของตัวเองใน config โดยไม่ต้องแก้โค้ด ตัวอย่างครบทุกค่าอยู่ใน [`examples/mintel-line-agent/line-sales.config.ts`](examples/mintel-line-agent/line-sales.config.ts) และคำอธิบายแต่ละค่าอยู่ใน [`packages/eve/extension/extension.ts`](packages/eve/extension/extension.ts)
+
+```ts
+// agent/extensions/sales.ts
+import sales from "@eve-line-sales-extension/eve";
+
+export default sales({
+  company: { name: "Acme", contactEmail: "sales@acme.example", website: "https://acme.example" },
+  demo: { topics: ["Product A", "Product B"] },
+  salesforce: {
+    loginUrl: process.env.SALESFORCE_LOGIN_URL,
+    clientId: process.env.SALESFORCE_CLIENT_ID,
+    clientSecret: process.env.SALESFORCE_CLIENT_SECRET,
+  },
+  salesGroupId: process.env.LINE_SALES_GROUP_ID,
+  redisUrl: process.env.REDIS_URL,
+  cards: { welcome: { type: "card", title: "Acme", children: [] } },
+});
+```
+
+ชื่อไฟล์ mount (`sales`) เป็นคำนำหน้าชื่อ tool เช่น `sales__record_demo_request` ส่วน webhook ยังเป็น `/eve/v1/line` ตอนนี้ยังไม่ได้ publish ขึ้น npm ใช้ผ่าน workspace นี้ไปก่อน
 
 ### ข้อจำกัด
 
-- **เครื่องมือที่ติดมากับ eve ยังเปิดอยู่** (`bash`, `read_file`, `write_file`, `web_fetch`, `web_search`, `agent`) ก่อนใช้งานจริงควรปิดด้วย `disableTool()` ใน `agent/tools/<ชื่อ>.ts` ให้เหลือเฉพาะเครื่องมือนัดเดโม
-- **ข้อมูลบริษัทเป็น snapshot** จากเว็บไซต์เมื่อ ก.ย. 2569 แก้ข้อมูลต้องแก้ทั้ง `agent/instructions/` และ `agent/lib/line-cards.ts`
+- **ข้อมูลบริษัทเป็น snapshot** จากเว็บไซต์เมื่อ ก.ย. 2569 แก้ข้อมูลต้องแก้ทั้ง `examples/mintel-line-agent/agent/instructions/` และ `examples/mintel-line-agent/line-sales.config.ts`
 - **กลุ่มทีมขายได้กลุ่มเดียว** และ org ที่ Lead sharing เป็น Private ต้องตั้ง sharing rule ก่อนบอทจึงแก้ Lead ได้
 - **คำตอบแรกของแชตใหม่เป็น push** เพราะการ์ดต้อนรับใช้ reply token ของข้อความแรกไปแล้ว
-- **ยังไม่มีชุดเทสต์อัตโนมัติใน repo นี้** (adapter มีเทสต์ของตัวเอง) และยังไม่มีแจ้งเตือนเมื่อระบบมีปัญหา
+- **เทสต์อัตโนมัติครอบคลุมแค่ `packages/core`** ช่องทาง LINE และ tools ทดสอบตาม [TESTING.md](TESTING.md) และยังไม่มีแจ้งเตือนเมื่อระบบมีปัญหา
 
 ### ร่วมพัฒนา
 
-ยินดีรับ issue และ pull request ก่อนส่ง PR ให้รัน `npm run typecheck` และ `npm run build` ให้ผ่าน ถ้าเป็นการเปลี่ยนแปลงใหญ่ ให้เปิด issue คุยกันก่อน · ห้าม commit key หรือ `.env.local`
+ยินดีรับ issue และ pull request ก่อนส่ง PR ให้รัน `npm run typecheck`, `npm test` และ `npm run build` ให้ผ่าน ถ้าเป็นการเปลี่ยนแปลงใหญ่ ให้เปิด issue คุยกันก่อน · ห้าม commit key หรือ `.env.local`
 
 ### สัญญาอนุญาต
 
@@ -221,7 +243,7 @@ scripts/                    probe-webhook.mjs, list-demo-requests.mjs
 
 ### What it does
 
-1. **Answers customers on LINE** about the company, its services and published customer cases, in the language they write in, from the content in `agent/instructions/`. Short answers are plain text; answers with several headings or a table become Flex cards.
+1. **Answers customers on LINE** about the company, its services and published customer cases, in the language they write in, from the content in `examples/mintel-line-agent/agent/instructions/`. Short answers are plain text; answers with several headings or a table become Flex cards.
 2. **Welcome card and ready-made cards:** a first message gets a card with Services / Customer cases / Contact sales, answered at once without the model, and quick-reply chips sit under every answer.
 3. **Books demos:** three small cards, one at a time (topic → a day on LINE's calendar → part of the day) → a summary card to **confirm / edit / cancel** → a **Salesforce Lead**, with a card carrying the reference code for the customer.
 4. **Sales schedule from a LINE group:** each new request is posted as a card in the sales team's group with **Take it** / **Book a date** / **Open the Lead in Salesforce**. Once booked, the customer gets a card to **confirm** or **ask for another day**, and the Lead follows every step.
@@ -233,7 +255,7 @@ scripts/                    probe-webhook.mjs, list-demo-requests.mjs
 | Rule | How it is enforced |
 |---|---|
 | Forged webhooks are rejected | The adapter checks `x-line-signature` with `LINE_CHANNEL_SECRET`. Events LINE redelivers are dropped by `webhookEventId` in Redis. |
-| The agent never quotes prices, invents facts, makes promises for the company, or asks for sensitive data | Rules in `agent/instructions.md`. Company facts come only from `agent/instructions/`; nothing is fetched from the web at answer time. |
+| The agent never quotes prices, invents facts, makes promises for the company, or asks for sensitive data | Rules in `examples/mintel-line-agent/agent/instructions.md`. Company facts come only from `examples/mintel-line-agent/agent/instructions/`; nothing is fetched from the web at answer time. |
 | One request never becomes two Leads | Only the newest summary can be confirmed, and only once (`formTap()`). The reference code is derived from the tool call, so a replay gets the same one. `Demo_Reference__c` is unique in Salesforce. |
 | Nobody else can press the booking buttons | Booking controls work only in the `LINE_SALES_GROUP_ID` group, and the confirm buttons only for the request's own customer (`handleBookingAction()`). The bot leaves any other group it is invited to. |
 | Salesforce access is minimal | Signs in as an integration user with OAuth client credentials. Its permission set can create and edit Leads, never delete them, and opens no other object. |
@@ -256,7 +278,7 @@ scripts/                    probe-webhook.mjs, list-demo-requests.mjs
 |---|---|---|
 | `LINE_CHANNEL_ACCESS_TOKEN` | Token for sending LINE messages | LINE Developers Console → channel → Messaging API → **Channel access token (long-lived)** → Issue |
 | `LINE_CHANNEL_SECRET` | Verifies webhook signatures | LINE Developers Console → channel → Basic settings → **Channel secret** |
-| `ANTHROPIC_API_KEY` | Key for the model the bot answers with (`agent/agent.ts` calls Anthropic directly) | [Claude Console](https://console.anthropic.com/settings/keys) → API keys → Create key |
+| `ANTHROPIC_API_KEY` | Key for the model the bot answers with (`examples/mintel-line-agent/agent/agent.ts` calls Anthropic directly) | [Claude Console](https://console.anthropic.com/settings/keys) → API keys → Create key |
 
 Since September 2024 a Messaging API channel can no longer be created directly in LINE Developers Console: create a LINE Official Account in [LINE Official Account Manager](https://manager.line.biz/) and enable the Messaging API from there.
 
@@ -331,15 +353,15 @@ Quick replies, the loading animation and the clipboard action work in the LINE m
 
 ### Environment variables
 
-Every variable is described in [`.env.example`](.env.example). **Never commit `.env.local` or real values.** Required: `LINE_CHANNEL_ACCESS_TOKEN`, `LINE_CHANNEL_SECRET`, `ANTHROPIC_API_KEY`, and on Vercel `REDIS_URL` (without it state lives in memory, is lost on every cold start, and answers turn into pushes). For Salesforce: all three of `SALESFORCE_LOGIN_URL`, `SALESFORCE_CLIENT_ID`, `SALESFORCE_CLIENT_SECRET` (otherwise requests go to a file), plus optional `SALESFORCE_LEAD_SOURCE` (default `LINE`). For the sales group: `LINE_SALES_GROUP_ID` (otherwise requests are saved but no group is told). Optional: `LINE_BOT_USER_ID` (normally looked up from LINE) and `DEMO_REQUESTS_FILE` (where requests go without Salesforce). Changes in Vercel take effect after a **Redeploy**.
+Every variable is described in [`.env.example`](examples/mintel-line-agent/.env.example). **Never commit `.env.local` or real values.** Required: `LINE_CHANNEL_ACCESS_TOKEN`, `LINE_CHANNEL_SECRET`, `ANTHROPIC_API_KEY`, and on Vercel `REDIS_URL` (without it state lives in memory, is lost on every cold start, and answers turn into pushes). For Salesforce: all three of `SALESFORCE_LOGIN_URL`, `SALESFORCE_CLIENT_ID`, `SALESFORCE_CLIENT_SECRET` (otherwise requests go to a file), plus optional `SALESFORCE_LEAD_SOURCE` (default `LINE`). For the sales group: `LINE_SALES_GROUP_ID` (otherwise requests are saved but no group is told). Optional: `LINE_BOT_USER_ID` (normally looked up from LINE) and `DEMO_REQUESTS_FILE` (where requests go without Salesforce). Changes in Vercel take effect after a **Redeploy**.
 
 ### Running locally
 
 Requires **Node.js 24**.
 
 ```bash
-npm install
-cp .env.example .env.local                      # fill in real values
+npm install                                     # the whole workspace
+cp examples/mintel-line-agent/.env.example examples/mintel-line-agent/.env.local   # fill in real values
 npm run dev                                     # eve dev on http://127.0.0.1:2000
 cloudflared tunnel --url http://localhost:2000  # LINE only calls HTTPS (or: ngrok http 2000)
 ```
@@ -348,56 +370,78 @@ Then set the channel's Webhook URL to `https://<tunnel>/eve/v1/line`.
 
 | Command | |
 |---|---|
-| `npm run dev` | Run the bot locally |
-| `npm run typecheck` | Type-check |
-| `npm run build` | Build with eve |
-| `npm run deploy` | Deploy to Vercel production (`eve deploy`) |
+| `npm run dev` | Run the example bot locally (builds core first) |
+| `npm test` | Unit tests for `packages/core` |
+| `npm run typecheck` | Type-check the whole workspace |
+| `npm run build` | Build core, the extension and the example bot |
 | `npm run probe` | Send a LINE-signed webhook to the local bot, no LINE account needed |
-| `npm run leads` | List demo requests kept in the local file |
+| `npm run deploy -w mintel-line-agent` | Deploy the example bot to Vercel production (`eve deploy`) |
+| `npm run leads -w mintel-line-agent` | List demo requests kept in the local file |
 
 Every level of testing is described in [TESTING.md](TESTING.md).
 
 ### Project layout
 
 ```
-agent/
-  agent.ts                  model selection
-  instructions.md           identity, tone, hard rules, and the demo booking steps
-  instructions/             company, services and customer cases (10-company, 20-services, 30-use-cases)
-  channels/
-    line.ts                 the LINE channel: welcome card, buttons, group joins, cards attached to answers
-    eve.ts                  eve's HTTP channel
-  tools/
-    offer_demo_form.ts      attaches the first demo form card to the answer
-    show_demo_summary.ts    attaches the summary to confirm, edit, or cancel
-    record_demo_request.ts  saves the request as a Salesforce Lead and tells the sales group
-  lib/
-    line.ts                 the LINE adapter and state store shared by the channel and tools
-    demo-booking.ts         the customer's cards, the sales group's cards, and every step after the Lead
-    demo-details.ts         what a demo request holds, and the checks both demo tools share
-    salesforce.ts           sign-in, Lead creation, and Demo field updates over the REST API
-    line-cards.ts           ready-made cards and quick replies (mirrors agent/instructions/)
-    showcase.ts             the ! commands
+packages/
+  core/                     @eve-line-sales-extension/core · no LINE or eve dependency · unit tested
+    src/dates.ts            Bangkok dates and the bookable window
+    src/demo-details.ts     what a demo request holds, and its checks
+    src/salesforce.ts       sign-in, Lead creation, and Demo field updates over the REST API
+  eve/                      @eve-line-sales-extension/eve · the extension an agent mounts
+    extension/extension.ts  config: company, demo topics, Salesforce, sales group, Redis, cards
+    extension/channels/line.ts   the LINE channel: welcome card, buttons, group joins, cards on replies
+    extension/tools/        offer_demo_form · show_demo_summary · record_demo_request
+    extension/instructions/ the demo-booking steps, and how to answer stickers and media
+    extension/lib/          adapter + state, demo and sales-group cards, the ! commands
+examples/mintel-line-agent/ M Intelligence's bot, what the Deploy button installs
+  line-sales.config.ts      company details, ready-made cards, quick replies, values from env
+  agent/agent.ts            the model (Anthropic) and defaultTools: false
+  agent/extensions/sales.ts mounts the extension with the config above
+  agent/instructions/       identity, rules, company, services and use cases
+  scripts/                  probe-webhook.mjs, list-demo-requests.mjs
+  .env.example              every environment variable
 salesforce/                 org metadata: External Client App, Lead fields, permission sets
-scripts/                    probe-webhook.mjs, list-demo-requests.mjs
-.env.example                every environment variable
 ```
 
 ### Tech stack
 
 [eve](https://eve.dev) · Vercel AI SDK 7 with Anthropic · Vercel [Chat SDK](https://chat-sdk.dev) 4 with `@m-intelligence/chat-adapter-line` · LINE Messaging API · Upstash Redis (`@chat-adapter/state-redis`) · Salesforce REST API · Zod 4 · TypeScript 7
 
+### Use the extension in your own agent
+
+The whole demo-booking flow (LINE channel, three-step cards, Salesforce Lead, sales group) lives in `@eve-line-sales-extension/eve`. Any eve agent can mount it and put its own company details and cards in the config, with no code changes. [`examples/mintel-line-agent/line-sales.config.ts`](examples/mintel-line-agent/line-sales.config.ts) sets every value, and [`packages/eve/extension/extension.ts`](packages/eve/extension/extension.ts) documents each one.
+
+```ts
+// agent/extensions/sales.ts
+import sales from "@eve-line-sales-extension/eve";
+
+export default sales({
+  company: { name: "Acme", contactEmail: "sales@acme.example", website: "https://acme.example" },
+  demo: { topics: ["Product A", "Product B"] },
+  salesforce: {
+    loginUrl: process.env.SALESFORCE_LOGIN_URL,
+    clientId: process.env.SALESFORCE_CLIENT_ID,
+    clientSecret: process.env.SALESFORCE_CLIENT_SECRET,
+  },
+  salesGroupId: process.env.LINE_SALES_GROUP_ID,
+  redisUrl: process.env.REDIS_URL,
+  cards: { welcome: { type: "card", title: "Acme", children: [] } },
+});
+```
+
+The mount's file name (`sales`) prefixes the tools, as in `sales__record_demo_request`; the webhook stays `/eve/v1/line`. The packages are not on npm yet; use them through this workspace for now.
+
 ### Limitations
 
-- **eve's default tools are still on** (`bash`, `read_file`, `write_file`, `web_fetch`, `web_search`, `agent`). Before production, turn them off with `disableTool()` in `agent/tools/<name>.ts`, leaving only the demo tools.
-- **The company knowledge is a snapshot** of the website from September 2026; update both `agent/instructions/` and `agent/lib/line-cards.ts` together.
+- **The company knowledge is a snapshot** of the website from September 2026; update both `examples/mintel-line-agent/agent/instructions/` and `examples/mintel-line-agent/line-sales.config.ts` together.
 - **One sales group only**, and an org with a Private Lead sharing model needs a sharing rule before the bot can edit Leads.
 - **The first answer in a new chat is a push**, because the welcome card used that message's reply token.
-- **No automated test suite in this repo yet** (the adapter has its own), and no alerting when something breaks.
+- **Automated tests cover `packages/core` only.** The LINE channel and the tools are tested as described in [TESTING.md](TESTING.md), and there is no alerting yet.
 
 ### Contributing
 
-Issues and pull requests are welcome. Please make sure `npm run typecheck` and `npm run build` pass before opening a PR, and open an issue first for larger changes. Never commit keys or `.env.local`.
+Issues and pull requests are welcome. Please make sure `npm run typecheck`, `npm test` and `npm run build` pass before opening a PR, and open an issue first for larger changes. Never commit keys or `.env.local`.
 
 ## License
 

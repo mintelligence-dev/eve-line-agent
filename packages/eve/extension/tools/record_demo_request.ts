@@ -2,23 +2,22 @@
  * Record a customer's demo request for the sales team.
  *
  * The model calls it once the customer has given their details and confirmed
- * them. With Salesforce configured (see `agent/lib/salesforce.ts`) each
- * request becomes a Lead in the company org, routed by its assignment rules.
- * Without it, requests are appended to a local JSON Lines file
- * (`.data/demo-requests.jsonl`, or `DEMO_REQUESTS_FILE`), which is enough to
- * try the flow on `eve dev`.
+ * them. With `salesforce` set in the mount, each request becomes a Lead in
+ * the company org, routed by its assignment rules. Without it, requests are
+ * appended to a local JSON Lines file (`.data/demo-requests.jsonl`, or
+ * `demo.requestsFile`), which is enough to try the flow on `eve dev`.
  *
  * Either way the request is then posted to the sales team's LINE group, where
- * they book the date (see `agent/lib/demo-booking.ts`).
+ * they book the date (see `lib/demo-booking.ts`).
  */
 
 import { createHash } from "node:crypto";
 import { appendFile, mkdir, readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
+import { createLead, demoDetailsSchema, type LeadFields, normalizeDemoDetails } from "@eve-line-sales-extension/core";
 import { defineTool } from "eve/tools";
 import { announceBooking, settleSummary, thaiDate } from "../lib/demo-booking";
-import { demoDetailsSchema, normalizeDemoDetails } from "../lib/demo-details";
-import { createLead, type LeadFields, salesforceConfig } from "../lib/salesforce";
+import { salesforce, settings } from "../lib/settings";
 
 /**
  * Where requests go without Salesforce. On Vercel only `/tmp` is writable,
@@ -26,7 +25,7 @@ import { createLead, type LeadFields, salesforceConfig } from "../lib/salesforce
  * deployment also logs each record.
  */
 const requestsFile = (): string =>
-  process.env.DEMO_REQUESTS_FILE ??
+  settings().demo.requestsFile ??
   (process.env.VERCEL
     ? "/tmp/demo-requests.jsonl"
     : join(process.cwd(), ".data", "demo-requests.jsonl"));
@@ -75,14 +74,14 @@ function toLead(record: DemoRecord): LeadFields {
     // A one-word name is all LastName, the one name field Salesforce requires.
     FirstName: rest.length > 0 ? first.slice(0, 40) : undefined,
     LastName: (rest.length > 0 ? rest.join(" ") : first).slice(0, 80),
-    LeadSource: process.env.SALESFORCE_LEAD_SOURCE?.trim() || "LINE",
+    LeadSource: settings().demo.leadSource,
     Phone: record.phone?.slice(0, 40),
   };
 }
 
 export default defineTool({
   description:
-    "Save a customer's request for a product demo so the M Intelligence sales team can contact them. " +
+    "Save a customer's request for a product demo so the sales team can contact them. " +
     "Call it only after the customer has given their name, company, a phone number or an email, and what they want to see, " +
     "and has confirmed the summary from show_demo_summary, with the same details. Call it once per request. " +
     "It returns a reference code; on LINE a card with the code and the details goes under your reply.",
@@ -156,10 +155,10 @@ export default defineTool({
         )
       );
 
-    const salesforce = salesforceConfig();
-    if (salesforce) {
+    const org = salesforce();
+    if (org) {
       try {
-        const lead = await createLead(salesforce, toLead(record));
+        const lead = await createLead(org, toLead(record));
         console.log(
           lead.created
             ? `[demo] ${reference} saved as Salesforce Lead ${lead.id}`
@@ -177,7 +176,7 @@ export default defineTool({
         );
         throw new Error(
           "The request could not be saved to the sales system. Apologize, do not give a reference code, " +
-            "and ask the customer to email contact@m-intelligence.tech instead. Do not call this tool again for this request."
+            `and ask the customer to email ${settings().company.contactEmail} instead. Do not call this tool again for this request.`
         );
       }
     }

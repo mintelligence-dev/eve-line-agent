@@ -5,7 +5,7 @@
  */
 
 import { z } from "zod";
-import { isBookableDay } from "./demo-booking";
+import { isBookableDay } from "./dates.js";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 

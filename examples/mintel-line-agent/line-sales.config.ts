@@ -1,10 +1,13 @@
 /**
- * Ready-made LINE cards for the welcome card's buttons and the quick-reply
- * chips under every answer.
+ * M Intelligence's settings for the line-sales extension: the company, the
+ * demo form, and the ready-made LINE cards for the welcome card's buttons and
+ * the quick-reply chips under every answer. agent/extensions/sales.ts mounts
+ * the extension with it. Secrets and IDs come from environment variables; see
+ * .env.example.
  *
- * The content mirrors agent/instructions/10-company.md, 20-services.md and
- * 30-use-cases.md. Change both together: these cards answer instantly without
- * the model, so they never see the instructions.
+ * The card content mirrors agent/instructions/10-company.md, 20-services.md
+ * and 30-use-cases.md. Change both together: these cards answer instantly
+ * without the model, so they never see the instructions.
  */
 
 import {
@@ -13,8 +16,10 @@ import {
   type LineFlexMessage,
   type LineQuickReplyItem,
   lineFlex,
+  lineLocation,
   quickReplyItem,
 } from "@m-intelligence/chat-adapter-line";
+import type { CardElement } from "chat";
 
 const BRAND = "#1E40AF";
 const ON_BRAND_MUTED = "#FFFFFFB3";
@@ -31,7 +36,7 @@ const MAP_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURIComp
  * Action ID of every "ขอนัดเดโม" button and chip. The LINE channel answers it
  * with the demo form itself rather than asking the model.
  */
-export const DEMO_ACTION_ID = "ask:demo";
+const DEMO_ACTION_ID = "ask:demo";
 
 /** One card in a carousel: a coloured header, a short summary, and points. */
 interface InfoCard {
@@ -283,14 +288,14 @@ const CONTACT = lineFlex(`ติดต่อทีมขาย M Intelligence: $
 });
 
 /** Cards answered instantly, by the postback data of the welcome card's buttons. */
-export const infoCards: Readonly<Record<string, LineFlexMessage>> = {
+const infoCards: Readonly<Record<string, LineFlexMessage>> = {
   "contact-sales": CONTACT,
   services: SERVICES,
   "use-cases": USE_CASES,
 };
 
 /** Questions behind each card's "Ask more" button, answered by the model. */
-export const askPrompts: Readonly<Record<string, string>> = {
+const askPrompts: Readonly<Record<string, string>> = {
   "ask:case-kkp": "เล่าเคสที่ M Intelligence ทำให้ธนาคารเกียรตินาคินภัทรให้ฟังหน่อย",
   "ask:case-krungsri": "เล่าเคสที่ M Intelligence ทำให้ธนาคารกรุงศรีอยุธยาให้ฟังหน่อย",
   "ask:case-scb": "เล่าเคสที่ M Intelligence ทำให้ธนาคารไทยพาณิชย์ให้ฟังหน่อย",
@@ -307,6 +312,7 @@ export const askPrompts: Readonly<Record<string, string>> = {
 const chip = (data: string, label: string): LineQuickReplyItem =>
   quickReplyItem({ data, displayText: label, label, type: "postback" });
 
+/** Quick-reply chips under every answer; the extension leaves out the one that opened a card. */
 const FOLLOW_UPS: LineQuickReplyItem[] = [
   chip("services", "ดูบริการ"),
   chip("use-cases", "ตัวอย่างลูกค้า"),
@@ -314,9 +320,67 @@ const FOLLOW_UPS: LineQuickReplyItem[] = [
   chip(DEMO_ACTION_ID, "ขอนัดเดโม"),
 ];
 
-/** Quick-reply chips for under a message, minus the one that produced it. */
-export function followUps(except?: string): LineQuickReplyItem[] {
-  return FOLLOW_UPS.filter(
-    (item) => (item.action as { data?: string }).data !== except
-  );
-}
+/** Quick-start card shown when someone first messages the account. */
+const WELCOME: CardElement = {
+  children: [
+    {
+      content:
+        "สอบถามเรื่อง Salesforce, Marketing Cloud, NetSuite หรือระบบ Contact Center ได้เลยครับ",
+      type: "text",
+    },
+    {
+      children: [
+        { id: "services", label: "ดูบริการ", style: "primary", type: "button" },
+        { id: "use-cases", label: "ตัวอย่างลูกค้า", type: "button" },
+        { id: "contact-sales", label: "ติดต่อทีมขาย", type: "button" },
+      ],
+      type: "actions",
+    },
+  ],
+  subtitle: "ผู้ช่วยตอบคำถามเรื่องบริการของเรา",
+  title: "M Intelligence",
+  type: "card",
+};
+
+const UPLOADS = `${WEBSITE}/wp-content/uploads`;
+
+const env = (name: string): string | undefined => process.env[name]?.trim() || undefined;
+
+export const lineSalesConfig = {
+  company: { name: "M Intelligence", contactEmail: EMAIL, website: WEBSITE },
+  brandColor: BRAND,
+  demo: {
+    /** The four service groups in agent/instructions/20-services.md. */
+    topics: ["Sales solution", "Service solution", "Marketing solution", "NetSuite ERP"],
+    leadSource: env("SALESFORCE_LEAD_SOURCE") ?? "LINE",
+    requestsFile: env("DEMO_REQUESTS_FILE"),
+  },
+  salesforce: {
+    loginUrl: env("SALESFORCE_LOGIN_URL"),
+    clientId: env("SALESFORCE_CLIENT_ID"),
+    clientSecret: env("SALESFORCE_CLIENT_SECRET"),
+  },
+  salesGroupId: env("LINE_SALES_GROUP_ID"),
+  redisUrl: env("REDIS_URL"),
+  cards: {
+    welcome: WELCOME,
+    info: infoCards,
+    askPrompts,
+    followUps: FOLLOW_UPS,
+    demoActionId: DEMO_ACTION_ID,
+  },
+  showcase: {
+    /** 1536×1024 JPEG from the company website. */
+    photoUrl: `${UPLOADS}/2023/07/futuristic-networking-technology-remix-with-woman-using-virtual-screen.jpg`,
+    /** Second 1536×1024 JPEG, for carousels. */
+    secondPhotoUrl: `${UPLOADS}/2026/06/Customer-Relationship-Management-copy.jpg`,
+    /** 512×512 PNG logo, for the sender icon and a quick-reply icon. */
+    iconUrl: `${UPLOADS}/2023/07/cropped-logo-1.png`,
+    location: lineLocation({
+      address: "ถนนสุขุมวิท แขวงคลองตัน เขตคลองเตย กรุงเทพฯ (ใกล้ซอยสุขุมวิท 26)",
+      latitude: 13.7305,
+      longitude: 100.5697,
+      title: "BTS พร้อมพงษ์",
+    }),
+  },
+};

@@ -9,7 +9,7 @@
  *    and cancel buttons; those taps reach it as sentences too.
  * 3. `record_demo_request` saves the Lead, answers with a card of what was
  *    saved, and posts a card to the sales group named by
- *    `LINE_SALES_GROUP_ID`.
+ *    `salesGroupId` in the mount.
  * 4. In the group, someone taps "รับเรื่อง" to take it, and "นัดวันเดโม" to
  *    pick a date and time. The bot writes it to the Lead and sends the
  *    customer a card to confirm or ask for another day.
@@ -38,22 +38,30 @@ import {
   postbackAction,
   uriAction,
 } from "@m-intelligence/chat-adapter-line";
-import type { ActionEvent, Author } from "chat";
-import type { DemoDetails } from "./demo-details";
-import { line, state } from "./line";
 import {
+  addDays,
+  bangkokNow,
+  DATETIME_PATTERN,
+  type DemoDetails,
   type DemoLeadFields,
   type DemoStatus,
+  instant,
+  isBookableDay,
   leadUrl,
-  salesforceConfig,
+  PICKER_DAYS,
+  thaiDate,
+  today,
   updateDemoFields,
-} from "./salesforce";
+} from "@eve-line-sales-extension/core";
+import type { ActionEvent, Author } from "chat";
+import { line, state } from "./line";
+import { salesforce, salesGroupId, settings } from "./settings";
 
-const BRAND = "#1E40AF";
+export { isBookableDay, thaiDate };
+
 const ON_BRAND_MUTED = "#FFFFFFB3";
 const BODY = "#1F2937";
 const MUTED = "#6B7280";
-const TIME_ZONE = "Asia/Bangkok";
 
 /** Bookings outlive any sensible sales cycle, then expire from state. */
 const BOOKING_TTL_MS = 90 * 24 * 60 * 60 * 1000;
@@ -63,17 +71,13 @@ const ATTACHMENT_TTL_MS = 10 * 60 * 1000;
 const SUMMARY_TTL_MS = 24 * 60 * 60 * 1000;
 /** The form's cards stay usable as long as a summary does. */
 const WIZARD_TTL_MS = SUMMARY_TTL_MS;
-/** How far ahead the customer and sales can pick a day. */
-const PICKER_DAYS = 90;
 
-/** Topics on the form, matching the four service groups in the instructions. */
-const TOPICS = ["Sales solution", "Service solution", "Marketing solution", "NetSuite ERP"];
-/** Parts of the day: what the button says, and what the agent is told. */
-const SLOTS: Record<string, { label: string; text: string }> = {
-  afternoon: { label: "ช่วงบ่าย", text: "สะดวกช่วงบ่าย" },
-  any: { label: "ได้ทั้งวัน", text: "สะดวกได้ทั้งวัน" },
-  morning: { label: "ช่วงเช้า", text: "สะดวกช่วงเช้า" },
-};
+/** Header and primary-button colour, from the mount's `brandColor`. */
+const brand = (): string => settings().brandColor;
+/** Topics on the form, from the mount's `demo.topics`. */
+const topics = (): string[] => settings().demo.topics;
+/** Parts of the day, from the mount's `demo.slots`: what the button says, and what the agent is told. */
+const slots = (): Record<string, { label: string; text: string }> => settings().demo.slots;
 /** The date step's "not yet" button, told apart from a picked day. */
 const NO_DATE = "none";
 
@@ -104,69 +108,6 @@ export interface DemoBooking {
   /** When sales booked the demo: YYYY-MM-DDTHH:mm, Bangkok time. */
   scheduledAt?: string;
   status: DemoStatus;
-}
-
-// ---------------------------------------------------------------------------
-// Dates. LINE's pickers speak local wall-clock time without a zone; this
-// business runs on Bangkok time.
-// ---------------------------------------------------------------------------
-
-const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
-const DATETIME_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
-
-/** Now in Bangkok as YYYY-MM-DDTHH:mm. */
-function bangkokNow(): string {
-  const parts = Object.fromEntries(
-    new Intl.DateTimeFormat("en-CA", {
-      day: "2-digit",
-      hour: "2-digit",
-      hourCycle: "h23",
-      minute: "2-digit",
-      month: "2-digit",
-      timeZone: TIME_ZONE,
-      year: "numeric",
-    })
-      .formatToParts(new Date())
-      .map((part) => [part.type, part.value])
-  );
-  return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`;
-}
-
-/** A Bangkok calendar day plus some days, as YYYY-MM-DD. */
-function addDays(date: string, days: number): string {
-  const [year, month, day] = date.split("-").map(Number);
-  return new Date(Date.UTC(year ?? 0, (month ?? 1) - 1, (day ?? 1) + days)).toISOString().slice(0, 10);
-}
-
-const today = (): string => bangkokNow().slice(0, 10);
-
-/** A picker value as an instant: Bangkok wall-clock time. */
-const instant = (value: string): Date =>
-  new Date(DATE_PATTERN.test(value) ? `${value}T00:00:00+07:00` : `${value}:00+07:00`);
-
-const DAY_FORMAT = new Intl.DateTimeFormat("th-TH", {
-  day: "numeric",
-  month: "short",
-  timeZone: TIME_ZONE,
-  weekday: "short",
-  year: "2-digit",
-});
-const TIME_FORMAT = new Intl.DateTimeFormat("th-TH", {
-  hour: "2-digit",
-  hourCycle: "h23",
-  minute: "2-digit",
-  timeZone: TIME_ZONE,
-});
-
-/** "ศุกร์ 20 พ.ย. 69" for a day, plus "10:00 น." when there is a time. */
-export function thaiDate(value: string): string {
-  const day = DAY_FORMAT.format(instant(value));
-  return DATETIME_PATTERN.test(value) ? `${day} ${TIME_FORMAT.format(instant(value))} น.` : day;
-}
-
-/** A day the customer may still choose: from tomorrow, within the window. */
-export function isBookableDay(value: string): boolean {
-  return DATE_PATTERN.test(value) && value > today() && value <= addDays(today(), PICKER_DAYS);
 }
 
 // ---------------------------------------------------------------------------
@@ -254,7 +195,6 @@ export async function settleSummary(userId: string, details: DemoDetails, refere
 // Threads
 // ---------------------------------------------------------------------------
 
-const salesGroupId = (): string | undefined => process.env.LINE_SALES_GROUP_ID?.trim() || undefined;
 
 /** Whether a thread is the sales team's group. */
 export function isSalesGroup(threadId: string): boolean {
@@ -297,7 +237,7 @@ function retryKey(seed: string): string {
 // ---------------------------------------------------------------------------
 
 const header = (caption: string, title: string): LineFlexComponent => ({
-  backgroundColor: BRAND,
+  backgroundColor: brand(),
   contents: [
     { color: ON_BRAND_MUTED, size: "xs", text: caption, type: "text" },
     { color: "#FFFFFF", size: "lg", text: title, type: "text", weight: "bold", wrap: true },
@@ -368,7 +308,7 @@ async function stepButton(
     height: "sm",
     style,
     type: "button",
-    ...(style === "primary" ? { color: BRAND } : {}),
+    ...(style === "primary" ? { color: brand() } : {}),
   };
 }
 
@@ -390,7 +330,7 @@ const stepCard = (step: number, title: string, body: LineFlexComponent[]): LineO
 /** Step 1: the topic. */
 async function topicCard(form: DemoForm): Promise<LineOutboundMessage> {
   const buttons = await Promise.all(
-    TOPICS.map((topic) => stepButton(form, "topic", topic, topic, `อยากดูเดโมเรื่อง ${topic}`))
+    topics().map((topic) => stepButton(form, "topic", topic, topic, `อยากดูเดโมเรื่อง ${topic}`))
   );
   return stepCard(1, "อยากดูเดโมเรื่องไหน", buttons);
 }
@@ -404,7 +344,7 @@ async function dateCard(form: DemoForm): Promise<LineOutboundMessage> {
         max: addDays(today(), PICKER_DAYS),
         min: addDays(today(), 1),
       }),
-      color: BRAND,
+      color: brand(),
       height: "sm",
       style: "primary",
       type: "button",
@@ -416,7 +356,7 @@ async function dateCard(form: DemoForm): Promise<LineOutboundMessage> {
 /** Step 3: the part of the day. */
 async function slotCard(form: DemoForm): Promise<LineOutboundMessage> {
   const buttons = await Promise.all(
-    Object.entries(SLOTS).map(([value, slot]) => stepButton(form, "slot", slot.label, value, slot.text))
+    Object.entries(slots()).map(([value, slot]) => stepButton(form, "slot", slot.label, value, slot.text))
   );
   return stepCard(3, "ช่วงเวลาไหนสะดวก", [...chosen(form), ...buttons]);
 }
@@ -442,7 +382,7 @@ function formSentence(form: DemoForm): string {
   return [
     form.topic && `อยากดูเดโมเรื่อง ${form.topic}`,
     form.date && form.date !== NO_DATE ? `วันที่สะดวก: ${thaiDate(form.date)} (${form.date})` : "ยังไม่ระบุวันที่สะดวก",
-    form.slot && SLOTS[form.slot]?.text,
+    form.slot && slots()[form.slot]?.text,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -488,7 +428,7 @@ async function summaryCard(details: DemoDetails, id: string): Promise<LineOutbou
     height: "sm",
     style,
     type: "button",
-    ...(style === "primary" ? { color: BRAND } : {}),
+    ...(style === "primary" ? { color: brand() } : {}),
   });
   return lineFlex(
     `สรุปคำขอนัดเดโมของ ${details.company} กดยืนยัน แก้ไข หรือยกเลิก`,
@@ -566,15 +506,15 @@ async function salesControls(booking: DemoBooking, claim: boolean): Promise<Line
         ...(initial ? { initial } : {}),
       }
     ),
-    color: BRAND,
+    color: brand(),
     height: "sm",
     style: "primary",
     type: "button",
   });
-  const salesforce = salesforceConfig();
-  if (salesforce && booking.leadId) {
+  const org = salesforce();
+  if (org && booking.leadId) {
     controls.push({
-      action: uriAction("เปิด Lead ใน Salesforce", leadUrl(salesforce, booking.leadId)),
+      action: uriAction("เปิด Lead ใน Salesforce", leadUrl(org, booking.leadId)),
       height: "sm",
       style: "link",
       type: "button",
@@ -640,7 +580,7 @@ async function appointmentCard(booking: DemoBooking, changed: boolean): Promise<
   return lineFlex(
     `ทีมขายนัดเดโม ${thaiDate(when)} กดยืนยันหรือขอเลื่อนได้`,
     bubble(
-      header(changed ? "เปลี่ยนวันนัดเดโม" : "นัดเดโมกับ M Intelligence", thaiDate(when)),
+      header(changed ? "เปลี่ยนวันนัดเดโม" : `นัดเดโมกับ ${settings().company.name}`, thaiDate(when)),
       [
         {
           color: BODY,
@@ -657,7 +597,7 @@ async function appointmentCard(booking: DemoBooking, changed: boolean): Promise<
           action: postbackAction("ยืนยันนัด", await encode(`${ACTION_PREFIX}confirm:${booking.reference}`), {
             displayText: "ยืนยันนัดเดโม",
           }),
-          color: BRAND,
+          color: brand(),
           height: "sm",
           style: "primary",
           type: "button",
@@ -703,7 +643,7 @@ export async function announceBooking(booking: DemoBooking): Promise<void> {
   const current = saved ? booking : ((await getBooking(booking.reference)) ?? booking);
 
   if (!salesGroupId()) {
-    console.warn(`[demo] ${booking.reference}: LINE_SALES_GROUP_ID is not set, so no group was told`);
+    console.warn(`[demo] ${booking.reference}: salesGroupId is not set, so no group was told`);
     return;
   }
   const threadId = await salesGroupThreadId(booking.customerUserId);
@@ -732,12 +672,12 @@ export async function announceBooking(booking: DemoBooking): Promise<void> {
 
 /** Write demo fields to the Lead, when there is one. */
 async function writeLead(booking: DemoBooking, fields: DemoLeadFields): Promise<void> {
-  const salesforce = salesforceConfig();
-  if (!(salesforce && booking.leadId)) {
+  const org = salesforce();
+  if (!(org && booking.leadId)) {
     console.log(`[demo] ${booking.reference}: no Lead to update`, JSON.stringify(fields));
     return;
   }
-  await updateDemoFields(salesforce, booking.leadId, fields);
+  await updateDemoFields(org, booking.leadId, fields);
 }
 
 const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
@@ -944,7 +884,7 @@ export async function formTap(
       return expired;
     }
     if (step === "topic") {
-      if (!TOPICS.includes(value)) {
+      if (!topics().includes(value)) {
         return expired;
       }
       const next = { ...form, topic: value };
@@ -959,7 +899,7 @@ export async function formTap(
       await state.set(wizardKey(userId), next, WIZARD_TTL_MS);
       return { reply: await slotCard(next) };
     }
-    if (!SLOTS[value]) {
+    if (!slots()[value]) {
       return expired;
     }
     const done = { ...form, slot: value };
