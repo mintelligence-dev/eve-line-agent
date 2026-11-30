@@ -42,7 +42,7 @@ LINE_CHANNEL_SECRET=dev-secret npm run probe text "ราคาเท่าไ�
 
 **What you should see.** `200 OK` for the valid ones, `401` for the bad
 signature. Because the token is a placeholder, the agent log then shows these
-failures (checked with adapter 0.3.0 and eve 0.49.0):
+failures (checked with adapter 0.3.0 and eve 1.4.0):
 
 - `LINE bot info lookup failed` and `LINE profile lookup failed` — the
   adapter takes the bot ID from the webhook instead and carries on

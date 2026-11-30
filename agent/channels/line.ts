@@ -36,17 +36,20 @@ export const { bot, channel, send } = chatSdkChannel({
      * chips under it, and any demo card a tool queued this turn (the form,
      * the summary to confirm, the saved request).
      */
-    async "message.completed"(event, context) {
-      if (event.finishReason === "tool-calls" || !event.message) {
+    async "content.completed"(event, context) {
+      const { kind, phase, value } = event.data;
+      // Narration is text written before a tool call; only the turn's reply is posted.
+      if (kind !== "text" || phase === "narration" || typeof value !== "string" || !value) {
         return;
       }
-      if (!context.thread) {
+      const thread = context.channel.thread;
+      if (!thread) {
         return;
       }
       const messages = await line.renderLineMessages({
-        markdown: event.message,
+        markdown: value,
       });
-      const { sourceId, sourceType } = decodeThreadId(context.thread.id);
+      const { sourceId, sourceType } = decodeThreadId(thread.id);
       if (sourceType === "user") {
         messages.push(...(await takeAttachments(sourceId)));
       }
@@ -55,7 +58,7 @@ export const { bot, channel, send } = chatSdkChannel({
         return;
       }
       messages[messages.length - 1] = withQuickReplies(last, followUps());
-      await line.sendLineMessages(context.thread.id, messages);
+      await line.sendLineMessages(thread.id, messages);
     },
   },
   // LINE has no message-edit API, so a streamed reply cannot be edited in
@@ -64,6 +67,14 @@ export const { bot, channel, send } = chatSdkChannel({
   state,
   userName: "M Intelligence",
 });
+
+/**
+ * An action event's thread, typed the way `send` takes it. Chat SDK types it
+ * with unknown thread state, but it is the same adapter's thread.
+ */
+function sendThread(thread: Thread<unknown, unknown>): Parameters<typeof send>[1]["thread"] {
+  return thread as Parameters<typeof send>[1]["thread"];
+}
 
 /**
  * The LINE user behind a turn, as eve session auth.
@@ -179,7 +190,7 @@ bot.onAction(async (event: ActionEvent) => {
       await line.sendLineMessages(event.thread.id, tap.reply);
       return;
     }
-    await send(tap.text, { auth: lineCaller(event.user), thread: event.thread });
+    await send(tap.text, { auth: lineCaller(event.user), thread: sendThread(event.thread) });
     return;
   }
 
@@ -208,7 +219,7 @@ bot.onAction(async (event: ActionEvent) => {
 
   await send(prompt, {
     auth: lineCaller(event.user),
-    thread: event.thread,
+    thread: sendThread(event.thread),
     title: "LINE enquiry",
   });
 });

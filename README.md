@@ -4,7 +4,7 @@
 > An AI agent that answers customers on a LINE Official Account, books demos into Salesforce, and lets the sales team schedule them from a LINE group.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![eve](https://img.shields.io/badge/eve-agent%20framework-black)](https://eve.dev)
+[![eve](https://img.shields.io/badge/eve-1.4-black)](https://eve.dev)
 [![AI SDK](https://img.shields.io/badge/AI%20SDK-7-black?logo=vercel)](https://ai-sdk.dev)
 [![Chat SDK](https://img.shields.io/badge/Chat%20SDK-4-black?logo=vercel)](https://chat-sdk.dev)
 [![LINE](https://img.shields.io/badge/LINE-Messaging%20API-06C755?logo=line&logoColor=white)](https://developers.line.biz/en/docs/messaging-api/)
