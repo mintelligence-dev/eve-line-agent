@@ -50,7 +50,7 @@
     "@eve-line-sales-extension/core": "0.1.0",
     "@m-intelligence/chat-adapter-line": "^0.3.0",
     "chat": "^4.45.0",
-    "zod": "4.5.4"
+    "zod": "4.6.6"
   },
   "devDependencies": {
     "@types/node": "24.x",
