@@ -1,0 +1,47 @@
+{
+  "name": "@eve-line-sales-extension/core",
+  "version": "0.1.0",
+  "description": "Demo booking rules without a framework: the demo request schema and checks, Bangkok booking dates, and a Salesforce client that creates and updates demo Leads.",
+  "keywords": [
+    "salesforce",
+    "lead",
+    "demo-booking",
+    "thai"
+  ],
+  "license": "MIT",
+  "author": "M Intelligence",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mintelligence-dev/eve-line-sales-extension.git",
+    "directory": "packages/core"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "prepublishOnly": "npm run build"
+  },
+  "dependencies": {
+    "zod": "4.5.4"
+  },
+  "devDependencies": {
+    "@types/node": "24.x",
+    "typescript": "7.0.2"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

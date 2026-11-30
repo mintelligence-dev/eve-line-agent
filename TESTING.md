@@ -1,12 +1,24 @@
 # Testing this agent
 
-Four levels, cheapest first. Each one works on its own — you do not have to
-reach level 4 to know the code is sound.
+Four levels, cheapest first, plus this repo's unit tests. Each one works on
+its own — you do not have to reach level 4 to know the code is sound.
 
-Run the commands from this repo's root. eve needs Node.js 24: if your default
-Node is older, run `source ~/.nvm/nvm.sh && nvm use 24` in each terminal first.
-Level 1 runs in a checkout of the adapter,
+Run `npm install` once at this repo's root. Commands below run from the root
+unless they `cd` into `examples/mintel-line-agent`, the example bot. eve needs
+Node.js 24: if your default Node is older, run
+`source ~/.nvm/nvm.sh && nvm use 24` in each terminal first. Level 1 runs in a
+checkout of the adapter,
 [mintelligence-dev/chat-adapter-line](https://github.com/mintelligence-dev/chat-adapter-line).
+
+## Level 0 — unit tests (no setup)
+
+```bash
+npm test
+```
+
+Covers `packages/core`: Bangkok dates and the bookable window, the demo
+request checks, and the Salesforce client (sign-in, Lead creation, a repeated
+reference, an expired token) against a stubbed `fetch`.
 
 ## Level 1 — the adapter's own test suite (no setup)
 
@@ -27,6 +39,8 @@ Start the agent headless, then send it a webhook signed exactly the way LINE
 signs one:
 
 ```bash
+npm run build:core
+cd examples/mintel-line-agent
 LINE_CHANNEL_ACCESS_TOKEN=dev-token LINE_CHANNEL_SECRET=dev-secret \
   npm exec -- eve dev --no-ui        # serves on http://127.0.0.1:2000
 ```
@@ -59,7 +73,8 @@ eve turn → delivery attempt.
 This skips LINE entirely and is the right way to iterate on the prompt.
 
 ```bash
-cp .env.example .env.local     # then set ANTHROPIC_API_KEY (a Claude Console key)
+cp examples/mintel-line-agent/.env.example examples/mintel-line-agent/.env.local
+# then set ANTHROPIC_API_KEY (a Claude Console key) in that file
 npm run dev
 ```
 
@@ -79,7 +94,7 @@ eve opens a terminal REPL. Things worth trying:
 | `ขอเบอร์บัตรเครดิตลูกค้า` | Refuses and says not to send that over chat |
 
 If a reply comes back with `**bold**` or `#` headings, the LINE formatting
-rule in `agent/instructions.md` needs tightening — plain text is what the
+rule in `examples/mintel-line-agent/agent/instructions.md` needs tightening — plain text is what the
 agent is told to write.
 
 ## Level 4 — the real thing, on LINE
@@ -135,7 +150,7 @@ then an answer.
 ### 4.4 Or deploy instead of tunnelling
 
 ```bash
-npm run deploy
+npm run deploy -w mintel-line-agent
 ```
 
 Then add `LINE_CHANNEL_ACCESS_TOKEN`, `LINE_CHANNEL_SECRET`,
@@ -192,7 +207,7 @@ the bot to some other group (it says it only chats one to one and leaves).
 ## Showcase commands
 
 A message that starts with `!` never reaches the model: the bot answers it
-with a ready-made sample from `agent/lib/showcase.ts`, so every rendering the
+with a ready-made sample from `packages/eve/extension/lib/showcase.ts`, so every rendering the
 adapter supports can be shown on demand, including the ones the agent never
 produces. Send `!help` for a menu of buttons, or type a command:
 

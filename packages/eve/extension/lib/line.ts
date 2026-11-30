@@ -11,6 +11,7 @@
 import { createMemoryState } from "@chat-adapter/state-memory";
 import { createRedisState } from "@chat-adapter/state-redis";
 import { createLineAdapter } from "@m-intelligence/chat-adapter-line";
+import extension from "../extension";
 
 /**
  * Chat SDK state store.
@@ -20,17 +21,17 @@ import { createLineAdapter } from "@m-intelligence/chat-adapter-line";
  * invocation than the webhook that received the message — replies are free,
  * pushes are metered. Thread subscriptions, the greeting flag, and demo
  * bookings live here too. In-memory state loses all of it on every cold
- * start, so set `REDIS_URL` for anything beyond local experimentation.
+ * start, so set `redisUrl` in the mount for anything beyond local experimentation.
  */
 function resolveState() {
-  const url = process.env.REDIS_URL;
+  const url = extension.config.redisUrl?.trim();
 
   if (url) {
     return createRedisState({ url });
   }
 
   console.warn(
-    "[line] REDIS_URL is not set — using in-memory state. Reply tokens, " +
+    "[line] redisUrl is not set — using in-memory state. Reply tokens, " +
       "thread subscriptions, the greeting flag, and demo bookings will not survive a cold start."
   );
   return createMemoryState();

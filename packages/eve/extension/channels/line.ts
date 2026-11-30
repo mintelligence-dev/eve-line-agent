@@ -13,7 +13,7 @@ import {
   lineText,
   withQuickReplies,
 } from "@m-intelligence/chat-adapter-line";
-import type { ActionEvent, CardElement, Message, Thread } from "chat";
+import type { ActionEvent, Message, Thread } from "chat";
 import { chatSdkChannel } from "eve/channels/chat-sdk";
 import {
   demoFormStart,
@@ -22,11 +22,12 @@ import {
   handleBookingAction,
   takeAttachments,
 } from "../lib/demo-booking";
+import { followUps } from "../lib/cards";
 import { line, state } from "../lib/line";
-import { askPrompts, DEMO_ACTION_ID, followUps, infoCards } from "../lib/line-cards";
+import { salesGroupId, settings } from "../lib/settings";
 import { handleShowcaseAction, runShowcaseCommand } from "../lib/showcase";
 
-export const { bot, channel, send } = chatSdkChannel({
+const { bot, channel, send } = chatSdkChannel({
   adapters: { line },
   events: {
     /**
@@ -65,7 +66,7 @@ export const { bot, channel, send } = chatSdkChannel({
   // place. One post per turn is the only shape the platform supports.
   streaming: false,
   state,
-  userName: "M Intelligence",
+  userName: settings().company.name,
 });
 
 /**
@@ -96,28 +97,6 @@ function lineCaller(author: { fullName?: string; userId: string }) {
   };
 }
 
-/** Quick-start card shown when someone first messages the account. */
-const welcomeCard: CardElement = {
-  children: [
-    {
-      content:
-        "สอบถามเรื่อง Salesforce, Marketing Cloud, NetSuite หรือระบบ Contact Center ได้เลยครับ",
-      type: "text",
-    },
-    {
-      children: [
-        { id: "services", label: "ดูบริการ", style: "primary", type: "button" },
-        { id: "use-cases", label: "ตัวอย่างลูกค้า", type: "button" },
-        { id: "contact-sales", label: "ติดต่อทีมขาย", type: "button" },
-      ],
-      type: "actions",
-    },
-  ],
-  subtitle: "ผู้ช่วยตอบคำถามเรื่องบริการของเรา",
-  title: "M Intelligence",
-  type: "card",
-};
-
 /** Thread state: whether this conversation has already seen the welcome card. */
 interface LineThreadState extends Record<string, unknown> {
   greeted?: boolean;
@@ -139,7 +118,7 @@ bot.onDirectMessage(async (thread: Thread<LineThreadState>, message: Message) =>
 
   if (!state?.greeted) {
     try {
-      await thread.post({ card: welcomeCard, fallbackText: "M Intelligence" });
+      await thread.post({ card: settings().cards.welcome, fallbackText: settings().company.name });
       await thread.setState({ greeted: true });
     } catch (error) {
       // The customer's message still deserves an answer. Leave `greeted`
@@ -201,12 +180,12 @@ bot.onAction(async (event: ActionEvent) => {
   }
 
   // "ขอนัดเดโม" opens the demo form at once instead of asking the agent to.
-  if (event.actionId === DEMO_ACTION_ID && event.thread.isDM) {
+  if (event.actionId === settings().cards.demoActionId && event.thread.isDM) {
     await line.sendLineMessages(event.thread.id, await demoFormStart(event.user.userId));
     return;
   }
 
-  const card = infoCards[event.actionId];
+  const card = settings().cards.info[event.actionId];
   if (card) {
     await line.sendLineMessages(
       event.thread.id,
@@ -215,7 +194,7 @@ bot.onAction(async (event: ActionEvent) => {
     return;
   }
 
-  const prompt = askPrompts[event.actionId];
+  const prompt = settings().cards.askPrompts[event.actionId];
   if (!prompt) {
     // Rich menu and LIFF postbacks reach here too; the adapter passes them
     // through rather than guessing. Log so a stray tap is diagnosable.
@@ -234,7 +213,7 @@ bot.onAction(async (event: ActionEvent) => {
  * The bot joined a group or a multi-person chat.
  *
  * It answers customers one to one only, so the one group it stays in is the
- * sales team's, where demo requests are posted. Until `LINE_SALES_GROUP_ID`
+ * sales team's, where demo requests are posted. Until `salesGroupId`
  * is set, joining a group tells the team the ID to set; after that, any other
  * group or chat gets a short note and the bot leaves.
  */
@@ -243,18 +222,18 @@ line.onLineEvent("join", async (_event, { threadId }) => {
     return;
   }
   const { sourceId, sourceType } = decodeThreadId(threadId);
-  const salesGroup = process.env.LINE_SALES_GROUP_ID?.trim();
+  const salesGroup = salesGroupId();
 
   if (sourceType === "group" && sourceId === salesGroup) {
     await line.sendLineMessages(threadId, lineText("พร้อมแจ้งคำขอเดโมในกลุ่มนี้แล้วครับ"));
     return;
   }
   if (sourceType === "group" && !salesGroup) {
-    console.log(`[line] joined group ${sourceId}; set LINE_SALES_GROUP_ID to it to post demo requests there`);
+    console.log(`[line] joined group ${sourceId}; set salesGroupId to it to post demo requests there`);
     await line.sendLineMessages(
       threadId,
       lineText(
-        `ถ้าจะให้บอทแจ้งคำขอเดโมในกลุ่มนี้ ตั้งค่า LINE_SALES_GROUP_ID=${sourceId} ใน Vercel แล้ว deploy ใหม่ครับ`
+        `ถ้าจะให้บอทแจ้งคำขอเดโมในกลุ่มนี้ ตั้ง Group ID ${sourceId} เป็นกลุ่มทีมขายของบอท แล้ว deploy ใหม่ครับ`
       )
     );
     return;

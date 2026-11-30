@@ -3,7 +3,8 @@ import { defineAgent } from "eve";
 
 export default defineAgent({
   // Anyone who adds the LINE Official Account can talk to this agent, and it
-  // needs only the tools in agent/tools/. Turn off eve's optional default
+  // needs only the demo tools the line-sales extension mounts (see
+  // agent/extensions/sales.ts). Turn off eve's optional default
   // tools (bash, file tools, web_fetch, web_search, agent) so a customer
   // cannot steer the model into running commands or browsing the web.
   defaultTools: false,
