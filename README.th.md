@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/mintelligence-dev/eve-line-sales-extension/actions/workflows/ci.yml/badge.svg)](https://github.com/mintelligence-dev/eve-line-sales-extension/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![eve](https://img.shields.io/badge/eve-1.4-black)](https://eve.dev)
+[![eve](https://img.shields.io/badge/eve-1.5-black)](https://eve.dev)
 [![LINE](https://img.shields.io/badge/LINE-Messaging%20API-06C755?logo=line&logoColor=white)](https://developers.line.biz/en/docs/messaging-api/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-7-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![eve on npm](https://img.shields.io/npm/v/@eve-line-sales-extension/eve?label=eve)](https://www.npmjs.com/package/@eve-line-sales-extension/eve)
